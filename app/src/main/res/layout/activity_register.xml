@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/bg_gradient"
+    android:padding="32dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="The show's\nabout to start."
+        android:textSize="52sp"
+        android:textColor="#3D3D3D"
+        android:fontFamily="sans-serif-light"
+        android:lineSpacingExtra="-8dp"
+        android:layout_marginTop="16dp"/>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Sign up before continuing."
+        android:textSize="22sp"
+        android:textColor="#8B8B8B"
+        android:fontFamily="sans-serif-light"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="32dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Information #1"
+        android:textSize="18sp"
+        android:textColor="#3D3D3D"
+        android:layout_marginBottom="4dp"/>
+
+    <EditText
+        android:id="@+id/etInfo1"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="@drawable/edittext_border"
+        android:paddingHorizontal="12dp"
+        android:inputType="text"
+        android:layout_marginBottom="12dp"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Information #2"
+        android:textSize="18sp"
+        android:textColor="#3D3D3D"
+        android:layout_marginBottom="4dp"/>
+
+    <EditText
+        android:id="@+id/etInfo2"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="@drawable/edittext_border"
+        android:paddingHorizontal="12dp"
+        android:inputType="text"
+        android:layout_marginBottom="12dp"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Information #3"
+        android:textSize="18sp"
+        android:textColor="#3D3D3D"
+        android:layout_marginBottom="4dp"/>
+
+    <EditText
+        android:id="@+id/etInfo3"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="@drawable/edittext_border"
+        android:paddingHorizontal="12dp"
+        android:inputType="text"
+        android:layout_marginBottom="12dp"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Information #4"
+        android:textSize="18sp"
+        android:textColor="#3D3D3D"
+        android:layout_marginBottom="4dp"/>
+
+    <EditText
+        android:id="@+id/etInfo4"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="@drawable/edittext_border"
+        android:paddingHorizontal="12dp"
+        android:inputType="text"
+        android:layout_marginBottom="24dp"/>
+
+    <Button
+        android:id="@+id/btnSignUp"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:text="Sign Up"
+        android:textAllCaps="false"
+        android:textSize="20sp"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#3D3D3D" />
+</LinearLayout>

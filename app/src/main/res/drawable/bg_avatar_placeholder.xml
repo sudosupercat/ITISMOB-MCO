@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Circle background -->
+    <path
+        android:fillColor="#EDEDED"
+        android:pathData="M60,60m-58,0a58,58 0 1,0 116,0a58,58 0 1,0 -116,0" />
+
+    <!-- Cross 'X' lines -->
+    <path
+        android:strokeColor="#787878"
+        android:strokeWidth="2.5"
+        android:pathData="M24,24 L96,96 M96,24 L24,96" />
+
+    <!-- Center rounded pill -->
+    <path
+        android:fillColor="#D8D8D8"
+        android:pathData="M38,50 h44 a10,10 0 0 1 10,10 a10,10 0 0 1 -10,10 h-44 a10,10 0 0 1 -10,-10 a10,10 0 0 1 10,-10 Z" />
+
+</vector>

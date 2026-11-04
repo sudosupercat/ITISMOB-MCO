@@ -163,7 +163,6 @@
                         android:orientation="horizontal" />
                 </HorizontalScrollView>
 
-                <!-- Cinema sections (item_cinema_showtimes.xml added here) -->
                 <LinearLayout
                     android:id="@+id/llShowtimes"
                     android:layout_width="match_parent"
@@ -171,7 +170,7 @@
                     android:layout_marginTop="12dp"
                     android:orientation="vertical" />
 
-                <!-- Empty state: shown before any cinema is picked / no results -->
+                <!-- Empty state: shown before any cinema is picked -->
                 <TextView
                     android:id="@+id/tvShowtimesEmpty"
                     android:layout_width="match_parent"

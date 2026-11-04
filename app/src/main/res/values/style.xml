@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Paste these two styles inside <resources> in res/values/styles.xml (or themes.xml) -->
 <resources>
 
     <style name="MovieChip">

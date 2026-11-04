@@ -39,13 +39,48 @@ public class DataGenerator {
             "Victor Villanueva",
             "Wilbert Ross, Bea Binene, Jairus Aquino, TJ Valderrama, Gian Bernardino");
 
-    public static ArrayList<Movie> generateMovieData(){
-        ArrayList<Movie> tempList = new ArrayList<Movie>();
+    private final static Cinema cinema1 = new Cinema("SM Manila - Cinema 2", "Regular 2D", "Manila", "NCR");
+    private final static Cinema cinema2 = new Cinema("Robinsons Place Manila - Cinema 1", "Regular 2D", "Manila", "NCR");
+    private final static Cinema cinema3 = new Cinema("Ayala Malls Manila Bay - Cinema 5", "A-Max", "Parañaque", "NCR");
+
+    public static ArrayList<Movie> generateMovieData() {
+        ArrayList<Movie> tempList = new ArrayList<>();
         tempList.add(twoValidIds);
         tempList.add(buddy);
         tempList.add(godzillaMinusZero);
         tempList.add(peeMak);
         return tempList;
     }
-}
 
+    public static ArrayList<Cinema> generateCinemaData() {
+        ArrayList<Cinema> tempList = new ArrayList<>();
+        tempList.add(cinema1);
+        tempList.add(cinema2);
+        tempList.add(cinema3);
+        return tempList;
+    }
+
+    public static ArrayList<MovieReview> generateMovieReviewData() {
+        ArrayList<MovieReview> tempList = new ArrayList<>();
+        tempList.add(new MovieReview(twoValidIds, "Great performance from Vice Ganda. Shows the struggles of being quadruplets and being conyo.", 5, "Reviewed on 25 Dec 2026"));
+        tempList.add(new MovieReview(buddy, "Fun movie, iconic lines, oscar-worthy performance by Coco Martin.", 5, "Reviewed on 21 Oct 2026"));
+        tempList.add(new MovieReview(godzillaMinusZero, "Thrilling action sequences and incredible visual effects!", 4, "Reviewed on 15 Nov 2026"));
+        tempList.add(new MovieReview(peeMak, "Hilarious comedy mixed with spooky moments. Highly recommended!", 5, "Reviewed on 10 Nov 2026"));
+        return tempList;
+    }
+
+    public static ArrayList<CinemaReview> generateCinemaReviewData() {
+        ArrayList<CinemaReview> tempList = new ArrayList<>();
+        tempList.add(new CinemaReview(cinema1, "jusq po ang panghe at ang inet, bat di namamaintain toh", 1, "Reviewed on 21 Oct 2026"));
+        tempList.add(new CinemaReview(cinema2, "Clean seats, nice sound quality, and fast ticket lines.", 4, "Reviewed on 21 Oct 2026"));
+        tempList.add(new CinemaReview(cinema3, "Spacious seats and great screen clarity. Excellent experience!", 5, "Reviewed on 05 Nov 2026"));
+        return tempList;
+    }
+
+    public static ArrayList<Notification> generateNotificationData() {
+        ArrayList<Notification> tempList = new ArrayList<>();
+        tempList.add(new Notification("Hello, Love, Baby", "SM Manila - Cinema 2", "December 25, 2026 @ 4:30 PM"));
+        tempList.add(new Notification("Praybeyt Benjamin", "Robinsons Place Manila - Cinema 1", "October 21, 2026 @ 7:00 PM"));
+        return tempList;
+    }
+}

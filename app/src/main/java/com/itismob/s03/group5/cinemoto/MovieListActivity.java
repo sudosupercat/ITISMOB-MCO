@@ -1,6 +1,9 @@
 package com.itismob.s03.group5.cinemoto;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.ImageView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -13,12 +16,16 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 
+import de.hdodenhof.circleimageview.CircleImageView;
+
 public class MovieListActivity extends AppCompatActivity {
 
     private RecyclerView rvMovieList;
     private ArrayList<Movie> movie;
     private MovieAdapter adapter;
     private SearchView searchView;
+    private CircleImageView profile_image;
+    private ImageView ivFilters;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +52,16 @@ public class MovieListActivity extends AppCompatActivity {
 
         this.rvMovieList.setAdapter(adapter);
 
+        //Clicking the profile image will lead to the Profile Activity
+        profile_image = findViewById(R.id.profile_image);
+
+        profile_image.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(MovieListActivity.this, ProfileActivity.class);
+                startActivity(intent);
+            }
+        });
 
         //Search Bar Logic
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
@@ -57,6 +74,17 @@ public class MovieListActivity extends AppCompatActivity {
             @Override
             public boolean onQueryTextSubmit(String query) {
                 return false;
+            }
+        });
+
+        //Clicking the Filter image will lead to Filter Activity
+        ivFilters = findViewById(R.id.ivFilters);
+
+        ivFilters.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(MovieListActivity.this, FilterActivity.class);
+                startActivity(intent);
             }
         });
 

@@ -28,14 +28,20 @@
         <!-- Search Bar -->
         <androidx.appcompat.widget.SearchView
             android:id="@+id/search_bar"
-            android:layout_width="220dp"
+            android:layout_width="205dp"
             android:layout_height="30dp"
             android:layout_marginTop="23dp"
             android:layout_marginLeft="20dp"
             android:background="@drawable/shape_search_view_bh"/>
 
         <!-- Filters -->
-
+        <ImageView
+            android:id="@+id/ivFilters"
+            android:layout_width="60dp"
+            android:layout_height="50dp"
+            android:layout_marginTop="13dp"
+            android:layout_marginLeft="20dp"
+            android:src="@drawable/filter"/>
 
     </LinearLayout>
 

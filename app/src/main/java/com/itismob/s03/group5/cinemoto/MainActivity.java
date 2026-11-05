@@ -2,7 +2,9 @@ package com.itismob.s03.group5.cinemoto;
 
 import android.os.Bundle;
 
-public class MainActivity extends ProfileActivity {
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

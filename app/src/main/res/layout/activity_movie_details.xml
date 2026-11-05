@@ -40,7 +40,7 @@
                     android:id="@+id/btnBack"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
-                    android:background="@drawable/bg_circle_gray"
+                    android:background="@drawable/bg_circle_grey"
                     android:contentDescription="Back"
                     android:src="@drawable/ic_back" />
 
@@ -127,13 +127,14 @@
                     style="@style/SectionHeader"
                     android:text="Reviews" />
 
-                <!-- Review items  -->
-                <LinearLayout
-                    android:id="@+id/llReviews"
+                <!-- Filled by MovieReviewAdapter -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvReviews"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:orientation="vertical" />
+                    android:nestedScrollingEnabled="false"
+                    />
 
                 <TextView
                     android:id="@+id/tvNoReviews"
@@ -142,6 +143,7 @@
                     android:text="No reviews yet."
                     android:textColor="#777777"
                     android:textSize="14sp" />
+
 
                 <!-- Showtimes -->
                 <TextView
@@ -187,7 +189,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:backgroundTint="#205f26"
-                    android:text="View Showtimes" />
+                    android:text="View Showtimes"
+                    />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

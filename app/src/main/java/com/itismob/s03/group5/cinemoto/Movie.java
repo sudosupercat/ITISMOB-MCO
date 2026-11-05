@@ -1,6 +1,8 @@
 package com.itismob.s03.group5.cinemoto;
 
-public class Movie {
+import java.io.Serializable;
+
+public class Movie implements Serializable {
     private int imageId;
     private String title;
     private String contentRating;

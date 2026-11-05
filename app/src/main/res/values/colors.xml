@@ -9,4 +9,7 @@
     <color name="star_yellow">#FFC107</color>
     <color name="text_dark">#000000</color>
     <color name="text_muted">#CCCCCC</color>
+
+    <color name="green">#217e38</color>
+    <color name="dark_green">#205f26</color>
 </resources>

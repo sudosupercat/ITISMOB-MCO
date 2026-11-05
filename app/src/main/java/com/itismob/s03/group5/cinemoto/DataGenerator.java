@@ -102,9 +102,9 @@ public class DataGenerator {
             "Alex Huston Fischer, Eleanor Wilson",
             "Olivia Colman, Elizabeth Debicki, Alexander Skarsgard, Peter Dinklage");
 
-    private final static Cinema cinema1 = new Cinema("SM Manila - Cinema 2", "Regular 2D", "Manila", "NCR");
-    private final static Cinema cinema2 = new Cinema("Robinsons Place Manila - Cinema 1", "Regular 2D", "Manila", "NCR");
-    private final static Cinema cinema3 = new Cinema("Ayala Malls Manila Bay - Cinema 5", "A-Max", "Parañaque", "NCR");
+    private final static Cinema cinema1 = new Cinema("SM Manila - Cinema 2", "Regular 2D", "Manila", "NCR", new String[]{"5:00 PM", "6:00 PM", "7:30 PM"});
+    private final static Cinema cinema2 = new Cinema("Robinsons Place Manila - Cinema 1", "Regular 2D", "Manila", "NCR", new String[]{"4:00 PM", "6:25 PM"});
+    private final static Cinema cinema3 = new Cinema("Ayala Malls Manila Bay - Cinema 5", "A-Max", "Parañaque", "NCR", new String[]{"1:00 PM", "3:30 PM", "7:00 PM"});
 
     public static ArrayList<Movie> generateMovieData() {
         ArrayList<Movie> tempList = new ArrayList<>();

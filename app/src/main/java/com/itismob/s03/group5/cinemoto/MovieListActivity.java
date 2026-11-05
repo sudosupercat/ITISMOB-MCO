@@ -80,13 +80,13 @@ public class MovieListActivity extends AppCompatActivity {
         //Clicking the Filter image will lead to Filter Activity
         ivFilters = findViewById(R.id.ivFilters);
 
-        ivFilters.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MovieListActivity.this, FilterActivity.class);
-                startActivity(intent);
-            }
-        });
+//        ivFilters.setOnClickListener(new View.OnClickListener() {
+//            @Override
+//            public void onClick(View v) {
+//                Intent intent = new Intent(MovieListActivity.this, FilterActivity.class);
+//                startActivity(intent);
+//            }
+//        });
 
     }
 

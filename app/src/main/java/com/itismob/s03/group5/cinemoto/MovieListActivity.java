@@ -36,9 +36,12 @@ public class MovieListActivity extends AppCompatActivity {
         searchView.setIconifiedByDefault(false);
         searchView.setQueryHint("Search by title");
         searchView.clearFocus();
+        View header = findViewById(R.id.header);
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            header.setPadding(header.getPaddingLeft(), bars.top,
+                    header.getPaddingRight(), header.getPaddingBottom());
             return insets;
         });
 

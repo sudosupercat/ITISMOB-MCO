@@ -26,6 +26,7 @@
         android:layout_marginTop="8dp"
         android:layout_marginBottom="32dp" />
 
+    <!-- Info 1 -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -33,7 +34,6 @@
         android:textSize="18sp"
         android:textColor="#3D3D3D"
         android:layout_marginBottom="4dp"/>
-
     <EditText
         android:id="@+id/etInfo1"
         android:layout_width="match_parent"
@@ -41,8 +41,18 @@
         android:background="@drawable/edittext_border"
         android:paddingHorizontal="12dp"
         android:inputType="text"
-        android:layout_marginBottom="12dp"/>
+        android:layout_marginBottom="10dp"/>
+    <TextView
+        android:id="@+id/tvInfo1Error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Please enter"
+        android:textColor="#FF0000"
+        android:textSize="12sp"
+        android:visibility="gone"
+        android:layout_marginBottom="8dp"/>
 
+    <!-- Info 2 -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -50,7 +60,6 @@
         android:textSize="18sp"
         android:textColor="#3D3D3D"
         android:layout_marginBottom="4dp"/>
-
     <EditText
         android:id="@+id/etInfo2"
         android:layout_width="match_parent"
@@ -58,8 +67,18 @@
         android:background="@drawable/edittext_border"
         android:paddingHorizontal="12dp"
         android:inputType="text"
-        android:layout_marginBottom="12dp"/>
+        android:layout_marginBottom="10dp"/>
+    <TextView
+        android:id="@+id/tvInfo2Error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Please enter"
+        android:textColor="#FF0000"
+        android:textSize="12sp"
+        android:visibility="gone"
+        android:layout_marginBottom="8dp"/>
 
+    <!-- Info 3 -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -67,7 +86,6 @@
         android:textSize="18sp"
         android:textColor="#3D3D3D"
         android:layout_marginBottom="4dp"/>
-
     <EditText
         android:id="@+id/etInfo3"
         android:layout_width="match_parent"
@@ -75,8 +93,18 @@
         android:background="@drawable/edittext_border"
         android:paddingHorizontal="12dp"
         android:inputType="text"
-        android:layout_marginBottom="12dp"/>
+        android:layout_marginBottom="10dp"/>
+    <TextView
+        android:id="@+id/tvInfo3Error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Please enter"
+        android:textColor="#FF0000"
+        android:textSize="12sp"
+        android:visibility="gone"
+        android:layout_marginBottom="8dp"/>
 
+    <!-- Info 4 -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -84,7 +112,6 @@
         android:textSize="18sp"
         android:textColor="#3D3D3D"
         android:layout_marginBottom="4dp"/>
-
     <EditText
         android:id="@+id/etInfo4"
         android:layout_width="match_parent"
@@ -92,7 +119,16 @@
         android:background="@drawable/edittext_border"
         android:paddingHorizontal="12dp"
         android:inputType="text"
-        android:layout_marginBottom="24dp"/>
+        android:layout_marginBottom="10dp"/>
+    <TextView
+        android:id="@+id/tvInfo4Error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Please enter"
+        android:textColor="#FF0000"
+        android:textSize="12sp"
+        android:visibility="gone"
+        android:layout_marginBottom="16dp"/>
 
     <Button
         android:id="@+id/btnSignUp"

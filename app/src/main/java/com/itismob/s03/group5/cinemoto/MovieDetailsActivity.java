@@ -70,12 +70,6 @@ public class MovieDetailsActivity extends AppCompatActivity {
         } else {
             Toast.makeText(this, "Movie data not found.", Toast.LENGTH_SHORT).show();
         }
-
-        //Redirection on click to FilterActivity
-        btnViewShowtimes.setOnClickListener(v -> {
-            Intent intent = new Intent(MovieDetailsActivity.this, FilterActivity.class);
-            startActivity(intent);
-        });
     }
 
     //Check cinema status in onResume so showtimes update automatically when returning from FilterActivity

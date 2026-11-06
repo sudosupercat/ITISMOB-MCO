@@ -32,16 +32,18 @@
             android:layout_width="0dp"
             android:layout_height="30dp"
             android:layout_weight="1"
-            android:layout_marginHorizontal="12dp"
+            android:layout_marginHorizontal="13dp"
             android:background="@drawable/shape_search_view_bh"
             android:backgroundTint="@color/white"/>
 
         <!-- Filters -->
-        <ImageView
-            android:id="@+id/ivFilters"
+        <ImageButton
+            android:id="@+id/ivMovieFilters"
             android:layout_width="32dp"
             android:layout_height="32dp"
-            android:src="@drawable/ic_filter"/>
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_filter" />
 
     </LinearLayout>
 
@@ -58,6 +60,7 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvMovieList"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"/>
+        android:layout_height="match_parent"
+        android:clipToPadding="false"/>
 
 </LinearLayout>

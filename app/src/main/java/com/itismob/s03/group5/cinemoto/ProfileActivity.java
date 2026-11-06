@@ -3,86 +3,49 @@ package com.itismob.s03.group5.cinemoto;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.Menu;
-import android.view.MenuItem;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ImageView;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 public class ProfileActivity extends AppCompatActivity {
 
+    private ImageButton btnBack;
     private TextView tvProfileUserName;
     private Button btnEditProfile;
     private Button btnLogout;
+    private TextView btnAddMovieReview;
+    private TextView btnAddCinemaReview;
     private RecyclerView rvNotifications;
     private RecyclerView rvMovieReviews;
     private RecyclerView rvCinemaReviews;
-
-    private LinearLayout btnBack;
-    private LinearLayout btnEditAvatar;
-    private ImageView btnDeleteNotification;
-    private LinearLayout layoutNotification;
-    private TextView btnAddReview;
-    private LinearLayout llReviewsContainer;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_profile);
 
-        // Enable Action Bar Back Button (Option 2)
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setDisplayShowHomeEnabled(true);
-        }
-
         initViews();
         setupRecyclerViews();
         setupClickListeners();
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.profile, menu);
-        return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        int id = item.getItemId();
-        if (id == android.R.id.home) {
-            finish();
-            return true;
-        } else if (id == R.id.actionLogout) {
-            showLogoutDialog();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
-    }
-
     private void initViews() {
+        btnBack = findViewById(R.id.btnBack);
         tvProfileUserName = findViewById(R.id.tvProfileUserName);
         btnEditProfile = findViewById(R.id.btnEditProfile);
+        btnLogout = findViewById(R.id.btnLogout);
+        btnAddMovieReview = findViewById(R.id.btnAddMovieReview);
+        btnAddCinemaReview = findViewById(R.id.btnAddCinemaReview);
         rvNotifications = findViewById(R.id.rvNotifications);
         rvMovieReviews = findViewById(R.id.rvMovieReviews);
         rvCinemaReviews = findViewById(R.id.rvCinemaReviews);
-
-        // Fallback layout views
-//        btnBack = findViewById(R.id.btnBack);
-//        btnEditAvatar = findViewById(R.id.btnEditAvatar);
-//        btnDeleteNotification = findViewById(R.id.btnDeleteNotification);
-//        layoutNotification = findViewById(R.id.layoutNotification);
-//        btnAddReview = findViewById(R.id.btnAddReview);
-//        llReviewsContainer = findViewById(R.id.llReviewsContainer);
     }
 
     private void setupRecyclerViews() {
@@ -103,6 +66,10 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void setupClickListeners() {
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> finish());
+        }
+
         if (btnEditProfile != null) {
             btnEditProfile.setOnClickListener(v -> showEditAvatarDialog());
         }
@@ -111,28 +78,12 @@ public class ProfileActivity extends AppCompatActivity {
             btnLogout.setOnClickListener(v -> showLogoutDialog());
         }
 
-        if (btnBack != null) {
-            btnBack.setOnClickListener(v -> finish());
+        if (btnAddMovieReview != null) {
+            btnAddMovieReview.setOnClickListener(v -> showAddReviewDialog("Movie Review"));
         }
 
-        if (btnEditAvatar != null) {
-            btnEditAvatar.setOnClickListener(v -> showEditAvatarDialog());
-        }
-
-        if (btnDeleteNotification != null && layoutNotification != null) {
-            btnDeleteNotification.setOnClickListener(v -> {
-                layoutNotification.animate()
-                        .alpha(0f)
-                        .setDuration(300)
-                        .withEndAction(() -> {
-                            layoutNotification.setVisibility(View.GONE);
-                            Toast.makeText(this, "Notification deleted", Toast.LENGTH_SHORT).show();
-                        });
-            });
-        }
-
-        if (btnAddReview != null) {
-            btnAddReview.setOnClickListener(v -> showAddReviewDialog());
+        if (btnAddCinemaReview != null) {
+            btnAddCinemaReview.setOnClickListener(v -> showAddReviewDialog("Cinema Review"));
         }
     }
 
@@ -161,13 +112,13 @@ public class ProfileActivity extends AppCompatActivity {
                 .show();
     }
 
-    private void showAddReviewDialog() {
+    private void showAddReviewDialog(String reviewType) {
         LinearLayout dialogLayout = new LinearLayout(this);
         dialogLayout.setOrientation(LinearLayout.VERTICAL);
         dialogLayout.setPadding(40, 20, 40, 20);
 
         final EditText etTitle = new EditText(this);
-        etTitle.setHint("Movie or Cinema Title");
+        etTitle.setHint(reviewType.contains("Movie") ? "Movie Title" : "Cinema Name");
         dialogLayout.addView(etTitle);
 
         final EditText etBody = new EditText(this);
@@ -175,12 +126,12 @@ public class ProfileActivity extends AppCompatActivity {
         dialogLayout.addView(etBody);
 
         new AlertDialog.Builder(this)
-                .setTitle("Add New Review")
+                .setTitle("Add New " + reviewType)
                 .setView(dialogLayout)
                 .setPositiveButton("Add Review", (dialog, which) -> {
                     String title = etTitle.getText().toString().trim();
                     if (!title.isEmpty()) {
-                        Toast.makeText(this, "Review added!", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, reviewType + " added!", Toast.LENGTH_SHORT).show();
                     } else {
                         Toast.makeText(this, "Please enter a title", Toast.LENGTH_SHORT).show();
                     }

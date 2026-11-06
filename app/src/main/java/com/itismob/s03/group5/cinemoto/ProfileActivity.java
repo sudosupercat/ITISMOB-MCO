@@ -78,12 +78,12 @@ public class ProfileActivity extends AppCompatActivity {
         }
 
         if (rvMovieReviews != null) {
-            rvMovieReviews.setLayoutManager(new LinearLayoutManager(this));
+            rvMovieReviews.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
             rvMovieReviews.setAdapter(new MovieReviewAdapter(DataGenerator.generateMovieReviewData()));
         }
 
         if (rvCinemaReviews != null) {
-            rvCinemaReviews.setLayoutManager(new LinearLayoutManager(this));
+            rvCinemaReviews.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
             rvCinemaReviews.setAdapter(new CinemaReviewAdapter(DataGenerator.generateCinemaReviewData()));
         }
     }

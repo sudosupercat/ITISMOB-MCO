@@ -22,6 +22,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
         <activity
             android:name=".MovieListActivity"
             android:exported="false"
@@ -29,18 +30,16 @@
 
         <activity
             android:name=".ProfileActivity"
-            android:exported="true"
-            android:label="Profile"/>
+            android:exported="true" />
 
         <activity
             android:name=".LoginActivity"
-            android:exported="true"
-            android:theme="@style/Theme.AppCompat.NoActionBar"/>
+            android:exported="true" />
 
         <activity
             android:name=".RegisterActivity"
-            android:exported="true"
-            android:theme="@style/Theme.AppCompat.NoActionBar"/>
+            android:exported="true" />
+
         <activity
             android:name=".MovieDetailsActivity"
             android:exported="true"

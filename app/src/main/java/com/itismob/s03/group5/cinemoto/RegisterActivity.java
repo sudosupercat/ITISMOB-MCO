@@ -18,11 +18,13 @@ public class RegisterActivity extends AppCompatActivity {
         EditText etInfo2 = findViewById(R.id.etInfo2);
         EditText etInfo3 = findViewById(R.id.etInfo3);
         EditText etInfo4 = findViewById(R.id.etInfo4);
+        EditText etInfo5 = findViewById(R.id.etInfo5);
 
         TextView tvInfo1Error = findViewById(R.id.tvInfo1Error);
         TextView tvInfo2Error = findViewById(R.id.tvInfo2Error);
         TextView tvInfo3Error = findViewById(R.id.tvInfo3Error);
         TextView tvInfo4Error = findViewById(R.id.tvInfo4Error);
+        TextView tvInfo5Error = findViewById(R.id.tvInfo5Error);
 
         Button btnSignUp = findViewById(R.id.btnSignUp);
 
@@ -64,6 +66,15 @@ public class RegisterActivity extends AppCompatActivity {
             } else {
                 etInfo4.setBackgroundResource(R.drawable.edittext_border);
                 tvInfo4Error.setVisibility(View.GONE);
+            }
+
+            if (etInfo5.getText().toString().trim().isEmpty()) {
+                etInfo5.setBackgroundResource(R.drawable.edittext_border_error);
+                tvInfo5Error.setVisibility(View.VISIBLE);
+                hasError = true;
+            } else {
+                etInfo5.setBackgroundResource(R.drawable.edittext_border);
+                tvInfo5Error.setVisibility(View.GONE);
             }
 
             if (!hasError) {

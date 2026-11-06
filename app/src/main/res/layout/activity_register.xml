@@ -30,7 +30,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Information #1"
+        android:text="First Name"
         android:textSize="18sp"
         android:textColor="#3D3D3D"
         android:layout_marginBottom="4dp"/>
@@ -56,7 +56,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Information #2"
+        android:text="Last Name"
         android:textSize="18sp"
         android:textColor="#3D3D3D"
         android:layout_marginBottom="4dp"/>
@@ -82,7 +82,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Information #3"
+        android:text="Contact Number"
         android:textSize="18sp"
         android:textColor="#3D3D3D"
         android:layout_marginBottom="4dp"/>
@@ -108,7 +108,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Information #4"
+        android:text="Email"
         android:textSize="18sp"
         android:textColor="#3D3D3D"
         android:layout_marginBottom="4dp"/>
@@ -122,6 +122,32 @@
         android:layout_marginBottom="10dp"/>
     <TextView
         android:id="@+id/tvInfo4Error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Please enter"
+        android:textColor="#FF0000"
+        android:textSize="12sp"
+        android:visibility="gone"
+        android:layout_marginBottom="16dp"/>
+
+    <!-- Info 4 -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Password"
+        android:textSize="18sp"
+        android:textColor="#3D3D3D"
+        android:layout_marginBottom="4dp"/>
+    <EditText
+        android:id="@+id/etInfo5"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="@drawable/edittext_border"
+        android:paddingHorizontal="12dp"
+        android:inputType="text"
+        android:layout_marginBottom="10dp"/>
+    <TextView
+        android:id="@+id/tvInfo5Error"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Please enter"

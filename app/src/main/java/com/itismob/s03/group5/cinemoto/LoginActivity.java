@@ -29,6 +29,8 @@ public class LoginActivity extends AppCompatActivity {
 
         btnLogin.setOnClickListener(v -> {
             // Future Authentication Logic (Firebase)
+            Intent i = new Intent(LoginActivity.this, MovieListActivity.class);
+            startActivity(i);
         });
     }
 }

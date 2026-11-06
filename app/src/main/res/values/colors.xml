@@ -2,4 +2,14 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="profile_bg">#F2F2F2</color>
+    <color name="profile_card_bg">#D5D5D5</color>
+    <color name="card_dark">#383A3A</color>
+    <color name="card_green">#1A3B2B</color>
+    <color name="star_yellow">#FFC107</color>
+    <color name="text_dark">#000000</color>
+    <color name="text_muted">#CCCCCC</color>
+
+    <color name="green">#217e38</color>
+    <color name="dark_green">#205f26</color>
 </resources>

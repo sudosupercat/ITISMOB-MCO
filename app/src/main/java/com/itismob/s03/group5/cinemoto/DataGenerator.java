@@ -122,12 +122,57 @@ public class DataGenerator {
         return tempList;
     }
 
-    public static ArrayList<Cinema> generateCinemaData() {
+    public static ArrayList<Cinema> generateCinemaData(int dateIndex) {
         ArrayList<Cinema> tempList = new ArrayList<>();
-        tempList.add(cinema1);
-        tempList.add(cinema2);
-        tempList.add(cinema3);
+        switch (dateIndex) {
+            case 0: // TODAY
+                tempList.add(new Cinema("SM Megamall - Cinema 4", "IMAX", "Mandaluyong", "NCR", new String[]{"11:00 AM", "2:30 PM", "6:00 PM", "9:30 PM"}));
+                tempList.add(new Cinema("SM North EDSA - Cinema 1", "4DX", "Quezon City", "NCR", new String[]{"1:00 PM", "4:15 PM", "7:30 PM"}));
+                tempList.add(new Cinema("Ayala Malls Glorietta - Cinema 2", "A-Giant", "Makati", "NCR", new String[]{"12:15 PM", "3:45 PM", "7:00 PM"}));
+                tempList.add(new Cinema("Robinsons Galleria - Cinema 1", "3D", "Quezon City", "NCR", new String[]{"11:30 AM", "2:45 PM", "6:15 PM"}));
+                tempList.add(new Cinema("Shangri-La Plaza - Cinema 1", "IMAX", "Mandaluyong", "NCR", new String[]{"1:00 PM", "5:00 PM", "8:30 PM"}));
+                break;
+            case 1: // THU 22 OCT
+                tempList.add(new Cinema("SM Manila - Cinema 2", "Regular 2D", "Manila", "NCR", new String[]{"1:00 PM", "4:00 PM", "7:00 PM"}));
+                tempList.add(new Cinema("Ayala Malls Vertis North - Cinema 3", "ScreenX", "Quezon City", "NCR", new String[]{"12:30 PM", "3:30 PM", "6:30 PM", "9:30 PM"}));
+                tempList.add(new Cinema("Robinsons Magnolia - Cinema 2", "Regular 2D", "Quezon City", "NCR", new String[]{"2:00 PM", "5:00 PM", "8:00 PM"}));
+                tempList.add(new Cinema("Shangri-La Plaza - Cinema 2", "3D", "Mandaluyong", "NCR", new String[]{"1:30 PM", "4:30 PM", "7:45 PM"}));
+                break;
+            case 2: // FRI 23 OCT
+                tempList.add(new Cinema("SM Megamall - Cinema 1", "IMAX", "Mandaluyong", "NCR", new String[]{"1:30 PM", "4:30 PM", "7:30 PM", "10:15 PM"}));
+                tempList.add(new Cinema("Ayala Malls Manila Bay - Cinema 5", "A-Max", "Parañaque", "NCR", new String[]{"1:00 PM", "4:00 PM", "7:15 PM", "10:15 PM"}));
+                tempList.add(new Cinema("Robinsons Place Manila - Cinema 1", "Regular 2D", "Manila", "NCR", new String[]{"3:00 PM", "6:00 PM", "9:00 PM"}));
+                tempList.add(new Cinema("SM North EDSA - Cinema 2", "A-Giant", "Quezon City", "NCR", new String[]{"12:00 PM", "3:15 PM", "6:45 PM", "9:45 PM"}));
+                break;
+            case 3: // SAT 24 OCT
+                tempList.add(new Cinema("SM Megamall - Cinema 4", "IMAX", "Mandaluyong", "NCR", new String[]{"10:00 AM", "1:00 PM", "4:00 PM", "7:00 PM", "9:45 PM"}));
+                tempList.add(new Cinema("Ayala Malls Glorietta - Cinema 1", "4DX", "Makati", "NCR", new String[]{"11:00 AM", "2:00 PM", "5:00 PM", "8:00 PM", "11:00 PM"}));
+                tempList.add(new Cinema("Robinsons Galleria - Cinema 2", "ScreenX", "Quezon City", "NCR", new String[]{"11:30 AM", "2:30 PM", "5:30 PM", "8:30 PM", "11:00 PM"}));
+                tempList.add(new Cinema("Shangri-La Plaza - Cinema 1", "IMAX", "Mandaluyong", "NCR", new String[]{"10:30 AM", "1:30 PM", "4:30 PM", "7:30 PM", "10:30 PM"}));
+                break;
+            case 4: // SUN 25 OCT
+            default:
+                tempList.add(new Cinema("SM North EDSA - Cinema 1", "4DX", "Quezon City", "NCR", new String[]{"11:00 AM", "2:00 PM", "5:00 PM", "8:00 PM"}));
+                tempList.add(new Cinema("Ayala Malls Vertis North - Cinema 2", "A-Giant", "Quezon City", "NCR", new String[]{"12:00 PM", "3:00 PM", "6:00 PM", "9:00 PM"}));
+                tempList.add(new Cinema("Robinsons Magnolia - Cinema 1", "3D", "Quezon City", "NCR", new String[]{"1:00 PM", "4:00 PM", "7:00 PM", "9:30 PM"}));
+                tempList.add(new Cinema("Shangri-La Plaza - Cinema 2", "Regular 2D", "Mandaluyong", "NCR", new String[]{"12:30 PM", "3:30 PM", "6:30 PM", "9:00 PM"}));
+                break;
+        }
         return tempList;
+    }
+
+    public static ArrayList<Cinema> generateCinemaData() {
+        return generateCinemaData(0);
+    }
+
+    public static String[][] generateDateData() {
+        return new String[][]{
+                {"TODAY", "", ""},
+                {"THU", "22", "OCT"},
+                {"FRI", "23", "OCT"},
+                {"SAT", "24", "OCT"},
+                {"SUN", "25", "OCT"}
+        };
     }
 
     public static ArrayList<MovieReview> generateMovieReviewData() {

@@ -1,6 +1,7 @@
 package com.itismob.s03.group5.cinemoto;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Paint;
 import android.os.Bundle;
 import android.view.View;
@@ -62,7 +63,11 @@ public class LoginActivity extends AppCompatActivity {
 
             // Simulated Authentication
             if (username.equals("admin") && password.equals("password")) {
-                Intent intent = new Intent(LoginActivity.this, MovieListActivity.class);
+                SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
+                prefs.edit().putBoolean("is_logged_in", true).apply();
+
+                Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(intent);
                 Toast.makeText(this, "Redirecting to View Movie List...", Toast.LENGTH_SHORT).show();
             } else {

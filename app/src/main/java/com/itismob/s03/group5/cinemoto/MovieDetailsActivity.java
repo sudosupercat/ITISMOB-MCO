@@ -1,21 +1,30 @@
 package com.itismob.s03.group5.cinemoto;
 
+import android.app.AlertDialog;
+import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.checkbox.MaterialCheckBox;
+
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Locale;
 
 public class MovieDetailsActivity extends AppCompatActivity {
 
@@ -28,6 +37,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
     private LinearLayout llDates, llShowtimes;
     private Button btnViewShowtimes;
     private boolean isNotified = false;
+    private int selectedDateIndex = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,6 +64,11 @@ public class MovieDetailsActivity extends AppCompatActivity {
         // Back button navigation
         btnBack.setOnClickListener(v -> finish());
 
+        // Connect View Showtimes button to cinema filter dialog
+        if (btnViewShowtimes != null) {
+            btnViewShowtimes.setOnClickListener(v -> showCinemaFilterDialog());
+        }
+
         // 2. Receive the Movie object passed from MovieListActivity
         Movie movie = (Movie) getIntent().getSerializableExtra("MOVIE_DATA");
 
@@ -70,6 +85,164 @@ public class MovieDetailsActivity extends AppCompatActivity {
         } else {
             Toast.makeText(this, "Movie data not found.", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private void showCinemaFilterDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_cinema_filter, null);
+        builder.setView(dialogView);
+
+        AlertDialog dialog = builder.create();
+
+        // Checkboxes - Experience
+        MaterialCheckBox cbImax = dialogView.findViewById(R.id.cbImax);
+        MaterialCheckBox cbAGiant = dialogView.findViewById(R.id.cbAGiant);
+        MaterialCheckBox cb4dx = dialogView.findViewById(R.id.cb4dx);
+        MaterialCheckBox cbScreenX = dialogView.findViewById(R.id.cbScreenX);
+        MaterialCheckBox cbRegular = dialogView.findViewById(R.id.cbRegular);
+        MaterialCheckBox cb3d = dialogView.findViewById(R.id.cb3d);
+
+        // Checkboxes - Company
+        MaterialCheckBox cbSM = dialogView.findViewById(R.id.cbSM);
+        MaterialCheckBox cbAyala = dialogView.findViewById(R.id.cbAyala);
+        MaterialCheckBox cbRobinsons = dialogView.findViewById(R.id.cbRobinsons);
+        MaterialCheckBox cbShang = dialogView.findViewById(R.id.cbShang);
+
+        // Spinner - Cinemas within
+        Spinner spCinemasWithin = dialogView.findViewById(R.id.spCinemasWithin);
+        if (spCinemasWithin != null) {
+            String[] distanceOptions = {"5km", "10km", "15km", "20km"};
+            ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, distanceOptions);
+            spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            spCinemasWithin.setAdapter(spinnerAdapter);
+        }
+
+        // Date and Time buttons
+        Button btnStartDate = dialogView.findViewById(R.id.btnStartDate);
+        Button btnEndDate = dialogView.findViewById(R.id.btnEndDate);
+        Button btnStartTime = dialogView.findViewById(R.id.btnStartTime);
+        Button btnEndTime = dialogView.findViewById(R.id.btnEndTime);
+
+        SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
+        boolean filterImax = prefs.getBoolean("filter_imax", false);
+        boolean filterAGiant = prefs.getBoolean("filter_agiant", false);
+        boolean filter4dx = prefs.getBoolean("filter_4dx", false);
+        boolean filterScreenX = prefs.getBoolean("filter_screenx", false);
+        boolean filterRegular = prefs.getBoolean("filter_regular", false);
+        boolean filter3d = prefs.getBoolean("filter_3d", false);
+
+        boolean filterSM = prefs.getBoolean("filter_sm", false);
+        boolean filterAyala = prefs.getBoolean("filter_ayala", false);
+        boolean filterRobinsons = prefs.getBoolean("filter_robinsons", false);
+        boolean filterShang = prefs.getBoolean("filter_shang", false);
+
+        if (cbImax != null) cbImax.setChecked(filterImax);
+        if (cbAGiant != null) cbAGiant.setChecked(filterAGiant);
+        if (cb4dx != null) cb4dx.setChecked(filter4dx);
+        if (cbScreenX != null) cbScreenX.setChecked(filterScreenX);
+        if (cbRegular != null) cbRegular.setChecked(filterRegular);
+        if (cb3d != null) cb3d.setChecked(filter3d);
+
+        if (cbSM != null) cbSM.setChecked(filterSM);
+        if (cbAyala != null) cbAyala.setChecked(filterAyala);
+        if (cbRobinsons != null) cbRobinsons.setChecked(filterRobinsons);
+        if (cbShang != null) cbShang.setChecked(filterShang);
+
+        String savedStartDate = prefs.getString("filter_start_date", "Start Date");
+        String savedEndDate = prefs.getString("filter_end_date", "End Date");
+        String savedStartTime = prefs.getString("filter_start_time", "Start Time");
+        String savedEndTime = prefs.getString("filter_end_time", "End Time");
+
+        if (btnStartDate != null && !savedStartDate.equals("Start Date")) {
+            btnStartDate.setText(savedStartDate);
+        }
+        if (btnEndDate != null && !savedEndDate.equals("End Date")) {
+            btnEndDate.setText(savedEndDate);
+        }
+        if (btnStartTime != null && !savedStartTime.equals("Start Time")) {
+            btnStartTime.setText(savedStartTime);
+        }
+        if (btnEndTime != null && !savedEndTime.equals("End Time")) {
+            btnEndTime.setText(savedEndTime);
+        }
+
+        if (btnStartDate != null) {
+            btnStartDate.setOnClickListener(v -> {
+                Calendar cal = Calendar.getInstance();
+                DatePickerDialog datePickerDialog = new DatePickerDialog(this, (view, year, month, dayOfMonth) -> {
+                    btnStartDate.setText(dayOfMonth + "/" + (month + 1) + "/" + year);
+                }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH));
+                datePickerDialog.show();
+            });
+        }
+
+        if (btnEndDate != null) {
+            btnEndDate.setOnClickListener(v -> {
+                Calendar cal = Calendar.getInstance();
+                DatePickerDialog datePickerDialog = new DatePickerDialog(this, (view, year, month, dayOfMonth) -> {
+                    btnEndDate.setText(dayOfMonth + "/" + (month + 1) + "/" + year);
+                }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH));
+                datePickerDialog.show();
+            });
+        }
+
+        if (btnStartTime != null) {
+            btnStartTime.setOnClickListener(v -> {
+                Calendar cal = Calendar.getInstance();
+                TimePickerDialog timePickerDialog = new TimePickerDialog(this, (view, hourOfDay, minute) -> {
+                    String timeStr = String.format(Locale.getDefault(), "%02d:%02d", hourOfDay, minute);
+                    btnStartTime.setText(timeStr);
+                }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), true);
+                timePickerDialog.show();
+            });
+        }
+
+        if (btnEndTime != null) {
+            btnEndTime.setOnClickListener(v -> {
+                Calendar cal = Calendar.getInstance();
+                TimePickerDialog timePickerDialog = new TimePickerDialog(this, (view, hourOfDay, minute) -> {
+                    String timeStr = String.format(Locale.getDefault(), "%02d:%02d", hourOfDay, minute);
+                    btnEndTime.setText(timeStr);
+                }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), true);
+                timePickerDialog.show();
+            });
+        }
+
+        // Action Buttons
+        Button btnCancelFilter = dialogView.findViewById(R.id.btnCancelFilter);
+        Button btnApplyFilter = dialogView.findViewById(R.id.btnApplyFilter);
+
+        if (btnCancelFilter != null) {
+            btnCancelFilter.setOnClickListener(v -> dialog.dismiss());
+        }
+
+        if (btnApplyFilter != null) {
+            btnApplyFilter.setOnClickListener(v -> {
+                prefs.edit()
+                        .putBoolean("is_cinema_selected", true)
+                        .putBoolean("filter_imax", cbImax != null && cbImax.isChecked())
+                        .putBoolean("filter_agiant", cbAGiant != null && cbAGiant.isChecked())
+                        .putBoolean("filter_4dx", cb4dx != null && cb4dx.isChecked())
+                        .putBoolean("filter_screenx", cbScreenX != null && cbScreenX.isChecked())
+                        .putBoolean("filter_regular", cbRegular != null && cbRegular.isChecked())
+                        .putBoolean("filter_3d", cb3d != null && cb3d.isChecked())
+                        .putBoolean("filter_sm", cbSM != null && cbSM.isChecked())
+                        .putBoolean("filter_ayala", cbAyala != null && cbAyala.isChecked())
+                        .putBoolean("filter_robinsons", cbRobinsons != null && cbRobinsons.isChecked())
+                        .putBoolean("filter_shang", cbShang != null && cbShang.isChecked())
+                        .putString("filter_start_date", btnStartDate != null ? btnStartDate.getText().toString() : "Start Date")
+                        .putString("filter_end_date", btnEndDate != null ? btnEndDate.getText().toString() : "End Date")
+                        .putString("filter_start_time", btnStartTime != null ? btnStartTime.getText().toString() : "Start Time")
+                        .putString("filter_end_time", btnEndTime != null ? btnEndTime.getText().toString() : "End Time")
+                        .apply();
+
+                checkCinemaSelectionAndRender();
+                Toast.makeText(this, "Cinema filters applied!", Toast.LENGTH_SHORT).show();
+                dialog.dismiss();
+            });
+        }
+
+        dialog.show();
     }
 
     //Check cinema status in onResume so showtimes update automatically when returning from FilterActivity
@@ -100,20 +273,14 @@ public class MovieDetailsActivity extends AppCompatActivity {
         llShowtimes.setVisibility(View.VISIBLE);
 
         llDates.removeAllViews();
-        llShowtimes.removeAllViews();
 
         LayoutInflater inflater = LayoutInflater.from(this);
 
-        //Populate Date Chips
-        String[][] dates = {
-                {"TODAY", "", ""},
-                {"THU", "22", "OCT"},
-                {"FRI", "23", "OCT"},
-                {"SAT", "24", "OCT"},
-                {"SUN", "25", "OCT"}
-        };
+        //Populate Date Chips from DataGenerator
+        String[][] dates = DataGenerator.generateDateData();
 
         for (int i = 0; i < dates.length; i++) {
+            final int index = i;
             View dateChip = inflater.inflate(R.layout.item_date_chip, llDates, false);
             TextView tvDayName = dateChip.findViewById(R.id.tvDayName);
             TextView tvDayNumber = dateChip.findViewById(R.id.tvDayNumber);
@@ -123,11 +290,93 @@ public class MovieDetailsActivity extends AppCompatActivity {
             tvDayNumber.setText(dates[i][1]);
             tvMonth.setText(dates[i][2]);
 
+            dateChip.setSelected(index == selectedDateIndex);
+
+            dateChip.setOnClickListener(v -> {
+                selectedDateIndex = index;
+                for (int j = 0; j < llDates.getChildCount(); j++) {
+                    llDates.getChildAt(j).setSelected(j == selectedDateIndex);
+                }
+                String dateLabel = dates[index][0];
+                if (!dates[index][1].isEmpty()) {
+                    dateLabel += " " + dates[index][1] + " " + dates[index][2];
+                }
+                Toast.makeText(this, "Selected date: " + dateLabel, Toast.LENGTH_SHORT).show();
+                renderShowtimesForDate(selectedDateIndex);
+            });
+
             llDates.addView(dateChip);
         }
 
-        //Fetch Cinema and Showtime Data directly from DataGenerator
-        ArrayList<Cinema> cinemaList = DataGenerator.generateCinemaData();
+        renderShowtimesForDate(selectedDateIndex);
+    }
+
+    private void renderShowtimesForDate(int dateIndex) {
+        llShowtimes.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(this);
+
+        SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
+        boolean filterImax = prefs.getBoolean("filter_imax", false);
+        boolean filterAGiant = prefs.getBoolean("filter_agiant", false);
+        boolean filter4dx = prefs.getBoolean("filter_4dx", false);
+        boolean filterScreenX = prefs.getBoolean("filter_screenx", false);
+        boolean filterRegular = prefs.getBoolean("filter_regular", false);
+        boolean filter3d = prefs.getBoolean("filter_3d", false);
+
+        boolean filterSM = prefs.getBoolean("filter_sm", false);
+        boolean filterAyala = prefs.getBoolean("filter_ayala", false);
+        boolean filterRobinsons = prefs.getBoolean("filter_robinsons", false);
+        boolean filterShang = prefs.getBoolean("filter_shang", false);
+
+        boolean anyExperienceChecked = filterImax || filterAGiant || filter4dx || filterScreenX || filterRegular || filter3d;
+        boolean anyCompanyChecked = filterSM || filterAyala || filterRobinsons || filterShang;
+
+        ArrayList<Cinema> rawCinemaList = DataGenerator.generateCinemaData(dateIndex);
+        ArrayList<Cinema> cinemaList = new ArrayList<>();
+
+        for (Cinema cinema : rawCinemaList) {
+            // 1. Experience filter check
+            if (anyExperienceChecked) {
+                boolean experienceMatch = false;
+                String exp = cinema.getExperience() != null ? cinema.getExperience() : "";
+                if (filterImax && (exp.contains("IMAX") || exp.contains("A-Max"))) experienceMatch = true;
+                if (filterAGiant && exp.contains("A-Giant")) experienceMatch = true;
+                if (filter4dx && exp.contains("4DX")) experienceMatch = true;
+                if (filterScreenX && exp.contains("ScreenX")) experienceMatch = true;
+                if (filterRegular && exp.contains("Regular")) experienceMatch = true;
+                if (filter3d && exp.contains("3D")) experienceMatch = true;
+
+                if (!experienceMatch) {
+                    continue;
+                }
+            }
+
+            // 2. Company filter check
+            if (anyCompanyChecked) {
+                boolean companyMatch = false;
+                String name = cinema.getName() != null ? cinema.getName() : "";
+                if (filterSM && name.contains("SM")) companyMatch = true;
+                if (filterAyala && name.contains("Ayala")) companyMatch = true;
+                if (filterRobinsons && name.contains("Robinsons")) companyMatch = true;
+                if (filterShang && name.contains("Shang")) companyMatch = true;
+
+                if (!companyMatch) {
+                    continue;
+                }
+            }
+
+            cinemaList.add(cinema);
+        }
+
+        if (cinemaList.isEmpty()) {
+            tvShowtimesEmpty.setVisibility(View.VISIBLE);
+            tvShowtimesEmpty.setText("No cinemas match the selected filters.");
+            llShowtimes.setVisibility(View.GONE);
+            return;
+        } else {
+            tvShowtimesEmpty.setVisibility(View.GONE);
+            llShowtimes.setVisibility(View.VISIBLE);
+        }
 
         for (Cinema cinema : cinemaList) {
             View cinemaView = inflater.inflate(R.layout.item_cinema_showtime, llShowtimes, false);
@@ -155,8 +404,8 @@ public class MovieDetailsActivity extends AppCompatActivity {
                     //Popcorn Icon click to toggle SharedPreferences notification state
                     ivPopcorn.setOnClickListener(v -> {
                         isNotified = !isNotified;
-                        SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
-                        prefs.edit().putBoolean("movie_notification", isNotified).apply();
+                        SharedPreferences preferences = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
+                        preferences.edit().putBoolean("movie_notification", isNotified).apply();
 
                         if (isNotified) {
                             ivPopcorn.setImageResource(R.drawable.ic_popcorn_selected);

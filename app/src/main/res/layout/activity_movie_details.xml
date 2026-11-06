@@ -34,7 +34,8 @@
                 android:layout_height="280dp"
                 android:layout_marginTop="-280dp"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="16dp"
+                android:fitsSystemWindows="true">
 
                 <ImageButton
                     android:id="@+id/btnBack"
@@ -87,7 +88,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="16dp"
+                android:paddingBottom="64dp"
+                android:clipToPadding="false"
+                android:fitsSystemWindows="true">
 
                 <!-- Synopsis / director / cast -->
                 <TextView

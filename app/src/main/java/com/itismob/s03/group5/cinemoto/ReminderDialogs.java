@@ -2,6 +2,7 @@ package com.itismob.s03.group5.cinemoto;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.TextView;
@@ -12,6 +13,7 @@ import androidx.appcompat.app.AlertDialog;
 public class ReminderDialogs {
 
     // ---------- 1) CONFIRMATION ----------
+
     public static void showConfirmation(Context context, Screening screening, Runnable onYes) {
         if (screening.getStartMillis() <= System.currentTimeMillis()) {
             Toast.makeText(context, "This screening has already started.", Toast.LENGTH_SHORT).show();
@@ -75,21 +77,24 @@ public class ReminderDialogs {
         showYesNo(activity, "How was the movie!",
                 "Would you like to share your movie experience? Thank you!",
                 () -> {
-                    // TODO (Chi): flow says YES -> Reviews/Feedback screen [10]. e.g.
-                    // Intent i = new Intent(activity, FeedbackActivity.class);
-                    // i.putExtra("movieTitle", pending.getMovie().getTitle());
-                    // activity.startActivity(i);
-                    Toast.makeText(activity, "Opening feedback...", Toast.LENGTH_SHORT).show();
+                    // YES -> Feedback screen [10]. false = movie review (true would be cinema review)
+                    Intent intent = new Intent(activity, FeedbackActivity.class);
+                    intent.putExtra("isCinemaReview", false);
+                    activity.startActivity(intent);
                 },
                 null);
         return true;
     }
 
+    // ---------- call this one from onResume ----------
     public static void maybeShowPopups(Activity activity) {
         if (!maybeShowEventNotification(activity)) {
             maybeShowFeedbackPrompt(activity);
         }
     }
+
+    // ---------- shared helpers ----------
+
     private static AlertDialog buildDialog(Context context, View view) {
         AlertDialog dialog = new AlertDialog.Builder(context).setView(view).create();
         dialog.setCancelable(true);           // tapping the background closes it

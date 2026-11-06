@@ -18,6 +18,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.checkbox.MaterialCheckBox;
@@ -38,6 +39,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
     private Button btnViewShowtimes;
     private boolean isNotified = false;
     private int selectedDateIndex = 0;
+    private Movie currentMovie;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -71,6 +73,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
 
         // 2. Receive the Movie object passed from MovieListActivity
         Movie movie = (Movie) getIntent().getSerializableExtra("MOVIE_DATA");
+        currentMovie = movie;
 
         // 3. Populate dynamic text and poster image from Movie object
         if (movie != null) {
@@ -79,9 +82,28 @@ public class MovieDetailsActivity extends AppCompatActivity {
             tvGenre.setText(movie.getGenre());
             tvRuntime.setText(movie.getRuntime());
             tvSynopsis.setText(movie.getSynopsis());
-            tvDirector.setText("Director: " + movie.getDirector());
-            tvCast.setText("Cast: " + movie.getCast());
+            tvDirector.setText(movie.getDirector());
+            tvCast.setText(movie.getCast());
             imgPoster.setImageResource(movie.getImageId());
+
+            // Load reviews for this movie from DataGenerator
+            ArrayList<MovieReview> allReviews = DataGenerator.generateMovieReviewData();
+            ArrayList<MovieReview> movieReviews = new ArrayList<>();
+            for (MovieReview review : allReviews) {
+                if (review.getMovie() != null && review.getMovie().getTitle().equalsIgnoreCase(movie.getTitle())) {
+                    movieReviews.add(review);
+                }
+            }
+
+            rvReviews.setLayoutManager(new LinearLayoutManager(this));
+            if (movieReviews.isEmpty()) {
+                tvNoReviews.setVisibility(View.VISIBLE);
+                rvReviews.setVisibility(View.GONE);
+            } else {
+                tvNoReviews.setVisibility(View.GONE);
+                rvReviews.setVisibility(View.VISIBLE);
+                rvReviews.setAdapter(new MovieReviewAdapter(movieReviews));
+            }
         } else {
             Toast.makeText(this, "Movie data not found.", Toast.LENGTH_SHORT).show();
         }
@@ -401,18 +423,31 @@ public class MovieDetailsActivity extends AppCompatActivity {
 
                     tvTime.setText(time);
 
-                    //Popcorn Icon click to toggle SharedPreferences notification state
-                    ivPopcorn.setOnClickListener(v -> {
-                        isNotified = !isNotified;
-                        SharedPreferences preferences = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
-                        preferences.edit().putBoolean("movie_notification", isNotified).apply();
+                    Calendar screeningDate = Calendar.getInstance();
+                    screeningDate.add(Calendar.DAY_OF_YEAR, selectedDateIndex);
+                    Screening tempScreening = Screening.fromTimeLabel(currentMovie, cinema, screeningDate, time);
+                    if (tempScreening == null) {
+                        tempScreening = new Screening(currentMovie, cinema, System.currentTimeMillis() + 86400000L);
+                    }
+                    final Screening screening = tempScreening;
 
-                        if (isNotified) {
-                            ivPopcorn.setImageResource(R.drawable.ic_popcorn_selected);
-                            Toast.makeText(this, "Reminder set for " + time, Toast.LENGTH_SHORT).show();
-                        } else {
+                    // Set initial state based on ReminderManager
+                    if (ReminderManager.getInstance().hasReminder(screening)) {
+                        ivPopcorn.setImageResource(R.drawable.ic_popcorn_selected);
+                    } else {
+                        ivPopcorn.setImageResource(R.drawable.ic_popcorn_unselected);
+                    }
+
+                    // Popcorn Icon click to trigger ReminderDialogs confirmation
+                    ivPopcorn.setOnClickListener(v -> {
+                        if (ReminderManager.getInstance().hasReminder(screening)) {
+                            ReminderManager.getInstance().removeReminder(screening);
                             ivPopcorn.setImageResource(R.drawable.ic_popcorn_unselected);
-                            Toast.makeText(this, "Reminder removed.", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, "Reminder removed for " + time, Toast.LENGTH_SHORT).show();
+                        } else {
+                            ReminderDialogs.showConfirmation(this, screening, () -> {
+                                ivPopcorn.setImageResource(R.drawable.ic_popcorn_selected);
+                            });
                         }
                     });
 

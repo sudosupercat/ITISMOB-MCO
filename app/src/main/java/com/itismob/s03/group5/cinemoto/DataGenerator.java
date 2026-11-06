@@ -168,10 +168,10 @@ public class DataGenerator {
     public static String[][] generateDateData() {
         return new String[][]{
                 {"TODAY", "", ""},
-                {"THU", "22", "OCT"},
-                {"FRI", "23", "OCT"},
-                {"SAT", "24", "OCT"},
-                {"SUN", "25", "OCT"}
+                {"THU", "22", "NOV"},
+                {"FRI", "23", "NOV"},
+                {"SAT", "24", "NOV"},
+                {"SUN", "25", "NOV"}
         };
     }
 

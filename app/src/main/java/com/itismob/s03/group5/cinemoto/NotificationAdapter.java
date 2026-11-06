@@ -37,6 +37,12 @@ public class NotificationAdapter extends RecyclerView.Adapter<NotificationAdapte
             holder.btnDeleteNotification.setOnClickListener(v -> {
                 int pos = holder.getAdapterPosition();
                 if (pos != RecyclerView.NO_POSITION) {
+                    Notification item = data.get(pos);
+                    ReminderManager.getInstance().removeReminder(
+                            item.getMovieName(),
+                            item.getCinemaName(),
+                            item.getDateTime()
+                    );
                     data.remove(pos);
                     notifyItemRemoved(pos);
                 }

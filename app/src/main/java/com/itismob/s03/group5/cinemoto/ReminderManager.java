@@ -73,6 +73,18 @@ public class ReminderManager {
         }
     }
 
+    public void removeReminder(String movieTitle, String cinemaName, String dateTimeStr) {
+        Iterator<Screening> it = reminders.iterator();
+        while (it.hasNext()) {
+            Screening s = it.next();
+            if (s.getMovie().getTitle().equals(movieTitle)
+                    && s.getCinema().getName().equals(cinemaName)
+                    && s.getFormattedDateTime().equals(dateTimeStr)) {
+                it.remove();
+            }
+        }
+    }
+
     // ---------- Event Notification ----------
     public Screening getNextDueEvent() {
         long now = System.currentTimeMillis();

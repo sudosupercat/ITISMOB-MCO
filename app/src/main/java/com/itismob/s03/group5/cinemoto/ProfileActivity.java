@@ -11,7 +11,11 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.ArrayList;
+
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -30,6 +34,13 @@ public class ProfileActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        WindowInsetsControllerCompat windowInsetsController =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (windowInsetsController != null) {
+            windowInsetsController.setAppearanceLightStatusBars(true);
+        }
+
         setContentView(R.layout.activity_profile);
 
         initViews();
@@ -49,10 +60,21 @@ public class ProfileActivity extends AppCompatActivity {
         rvCinemaReviews = findViewById(R.id.rvCinemaReviews);
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        setupRecyclerViews();
+    }
+
     private void setupRecyclerViews() {
         if (rvNotifications != null) {
             rvNotifications.setLayoutManager(new LinearLayoutManager(this));
-            rvNotifications.setAdapter(new NotificationAdapter(DataGenerator.generateNotificationData()));
+            ArrayList<Notification> notifications = ReminderManager.getInstance().getReminderNotifications();
+            if (notifications.isEmpty()) {
+                ReminderManager.getInstance().loadDemoData();
+                notifications = ReminderManager.getInstance().getReminderNotifications();
+            }
+            rvNotifications.setAdapter(new NotificationAdapter(notifications));
         }
 
         if (rvMovieReviews != null) {

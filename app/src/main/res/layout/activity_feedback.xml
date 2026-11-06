@@ -11,7 +11,10 @@
         android:layout_height="wrap_content"
         android:background="#205f26"
         android:orientation="horizontal"
-        android:padding="16dp"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        android:paddingBottom="16dp"
+        android:paddingTop="40dp"
         android:gravity="center_vertical">
 
         <TextView
@@ -71,7 +74,8 @@
             android:numStars="5"
             android:stepSize="1.0"
             android:layout_marginTop="8dp"
-            android:theme="@style/Widget.AppCompat.RatingBar.Indicator" />
+            android:progressTint="@color/star_yellow"
+            android:secondaryProgressTint="@color/star_yellow" />
 
         <TextView
             android:id="@+id/tvRatingError"

@@ -42,7 +42,7 @@ public class MovieListActivity extends AppCompatActivity {
     // Search query state
     private String currentSearchText = "";
 
-    // Persisted Movie Filter States
+    // Store movie filter states
     private boolean isHorrorChecked = false;
     private boolean isComedyChecked = false;
     private boolean isDramaChecked = false;
@@ -55,16 +55,6 @@ public class MovieListActivity extends AppCompatActivity {
     private boolean isRatingR16Checked = false;
     private boolean isRatingR18Checked = false;
 
-    private String startDateText = null;
-    private String endDateText = null;
-    private String startTimeText = null;
-    private String endTimeText = null;
-
-    // Date Range state tracking
-    private final Calendar startDateCal = Calendar.getInstance();
-    private final Calendar endDateCal = Calendar.getInstance();
-    private boolean hasStartDate = false;
-    private boolean hasEndDate = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -134,7 +124,7 @@ public class MovieListActivity extends AppCompatActivity {
             }
         });
 
-        //Clicking the Filter image opens the Filter Dialog
+        //Open filter dialog if filter button is clicked
         ivFilters = findViewById(R.id.ivMovieFilters);
 
         if (ivFilters != null) {
@@ -162,11 +152,6 @@ public class MovieListActivity extends AppCompatActivity {
         CheckBox cbRatingR16 = dialogView.findViewById(R.id.cbRatingR16);
         CheckBox cbRatingR18 = dialogView.findViewById(R.id.cbRatingR18);
 
-        // Buttons
-        Button btnStartDate = dialogView.findViewById(R.id.btnStartDate);
-        Button btnEndDate = dialogView.findViewById(R.id.btnEndDate);
-        Button btnStartTime = dialogView.findViewById(R.id.btnStartTime);
-        Button btnEndTime = dialogView.findViewById(R.id.btnEndTime);
 
         // Restore persisted states when dialog opens
         if (cbHorror != null) cbHorror.setChecked(isHorrorChecked);
@@ -181,11 +166,6 @@ public class MovieListActivity extends AppCompatActivity {
         if (cbRatingR16 != null) cbRatingR16.setChecked(isRatingR16Checked);
         if (cbRatingR18 != null) cbRatingR18.setChecked(isRatingR18Checked);
 
-        if (btnStartDate != null && startDateText != null) btnStartDate.setText(startDateText);
-        if (btnEndDate != null && endDateText != null) btnEndDate.setText(endDateText);
-        if (btnStartTime != null && startTimeText != null) btnStartTime.setText(startTimeText);
-        if (btnEndTime != null && endTimeText != null) btnEndTime.setText(endTimeText);
-
         // Distance Spinner (optional)
         View spCinemasWithinView = dialogView.findViewById(R.id.spCinemasWithin);
         if (spCinemasWithinView instanceof Spinner) {
@@ -194,22 +174,6 @@ public class MovieListActivity extends AppCompatActivity {
             ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, distanceOptions);
             spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
             spCinemasWithin.setAdapter(spinnerAdapter);
-        }
-
-        // Date Pickers
-        if (btnStartDate != null) {
-            btnStartDate.setOnClickListener(v -> showStartDatePicker(btnStartDate, btnEndDate));
-        }
-        if (btnEndDate != null) {
-            btnEndDate.setOnClickListener(v -> showEndDatePicker(btnEndDate));
-        }
-
-        // Time Pickers (12-hour format)
-        if (btnStartTime != null) {
-            btnStartTime.setOnClickListener(v -> showTimePicker(btnStartTime));
-        }
-        if (btnEndTime != null) {
-            btnEndTime.setOnClickListener(v -> showTimePicker(btnEndTime));
         }
 
         // Action Buttons
@@ -222,10 +186,6 @@ public class MovieListActivity extends AppCompatActivity {
 
         if (btnApplyFilter != null) {
             btnApplyFilter.setOnClickListener(v -> {
-                if (hasStartDate && hasEndDate && endDateCal.before(startDateCal)) {
-                    Toast.makeText(this, "End date cannot be earlier than start date!", Toast.LENGTH_SHORT).show();
-                    return;
-                }
 
                 // Persist current dialog choices
                 if (cbHorror != null) isHorrorChecked = cbHorror.isChecked();
@@ -239,11 +199,6 @@ public class MovieListActivity extends AppCompatActivity {
                 if (cbRatingR13 != null) isRatingR13Checked = cbRatingR13.isChecked();
                 if (cbRatingR16 != null) isRatingR16Checked = cbRatingR16.isChecked();
                 if (cbRatingR18 != null) isRatingR18Checked = cbRatingR18.isChecked();
-
-                if (btnStartDate != null && hasStartDate) startDateText = btnStartDate.getText().toString();
-                if (btnEndDate != null && hasEndDate) endDateText = btnEndDate.getText().toString();
-                if (btnStartTime != null) startTimeText = btnStartTime.getText().toString();
-                if (btnEndTime != null) endTimeText = btnEndTime.getText().toString();
 
                 applyMovieFilters();
                 Toast.makeText(this, "Filters applied!", Toast.LENGTH_SHORT).show();
@@ -315,87 +270,5 @@ public class MovieListActivity extends AppCompatActivity {
         }
 
         adapter.setFilteredList(filteredList);
-    }
-
-    private void showStartDatePicker(Button btnStartDate, Button btnEndDate) {
-        Calendar cal = hasStartDate ? startDateCal : Calendar.getInstance();
-        DatePickerDialog datePickerDialog = new DatePickerDialog(
-                this,
-                (view, year, month, dayOfMonth) -> {
-                    startDateCal.set(year, month, dayOfMonth, 0, 0, 0);
-                    startDateCal.set(Calendar.MILLISECOND, 0);
-                    hasStartDate = true;
-
-                    String selectedDate = String.format(Locale.getDefault(), "%02d/%02d/%d", dayOfMonth, month + 1, year);
-                    btnStartDate.setText(selectedDate);
-
-                    // If existing end date is before the new start date, reset end date
-                    if (hasEndDate && endDateCal.before(startDateCal)) {
-                        hasEndDate = false;
-                        btnEndDate.setText("End Date");
-                        endDateText = null;
-                        Toast.makeText(this, "End date reset because it was earlier than start date", Toast.LENGTH_SHORT).show();
-                    }
-                },
-                cal.get(Calendar.YEAR),
-                cal.get(Calendar.MONTH),
-                cal.get(Calendar.DAY_OF_MONTH)
-        );
-        datePickerDialog.show();
-    }
-
-    private void showEndDatePicker(Button btnEndDate) {
-        Calendar cal = hasEndDate ? endDateCal : (hasStartDate ? (Calendar) startDateCal.clone() : Calendar.getInstance());
-        DatePickerDialog datePickerDialog = new DatePickerDialog(
-                this,
-                (view, year, month, dayOfMonth) -> {
-                    Calendar selectedCal = Calendar.getInstance();
-                    selectedCal.set(year, month, dayOfMonth, 0, 0, 0);
-                    selectedCal.set(Calendar.MILLISECOND, 0);
-
-                    if (hasStartDate && selectedCal.before(startDateCal)) {
-                        Toast.makeText(this, "End date cannot be earlier than start date!", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-
-                    endDateCal.set(year, month, dayOfMonth, 0, 0, 0);
-                    endDateCal.set(Calendar.MILLISECOND, 0);
-                    hasEndDate = true;
-
-                    String selectedDate = String.format(Locale.getDefault(), "%02d/%02d/%d", dayOfMonth, month + 1, year);
-                    btnEndDate.setText(selectedDate);
-                },
-                cal.get(Calendar.YEAR),
-                cal.get(Calendar.MONTH),
-                cal.get(Calendar.DAY_OF_MONTH)
-        );
-
-        // Restrict minimum date in UI to start date if selected
-        if (hasStartDate) {
-            datePickerDialog.getDatePicker().setMinDate(startDateCal.getTimeInMillis());
-        }
-
-        datePickerDialog.show();
-    }
-
-    private void showTimePicker(Button targetButton) {
-        Calendar cal = Calendar.getInstance();
-        TimePickerDialog timePickerDialog = new TimePickerDialog(
-                this,
-                (view, hourOfDay, minute) -> {
-                    // Converts 24-hour hourOfDay to 12-hour AM/PM format
-                    int hour12 = hourOfDay % 12;
-                    if (hour12 == 0) {
-                        hour12 = 12;
-                    }
-                    String amPm = (hourOfDay >= 12) ? "PM" : "AM";
-                    String formattedTime = String.format(Locale.getDefault(), "%d:%02d %s", hour12, minute, amPm);
-                    targetButton.setText(formattedTime);
-                },
-                cal.get(Calendar.HOUR_OF_DAY),
-                cal.get(Calendar.MINUTE),
-                false // 12-hour view
-        );
-        timePickerDialog.show();
     }
 }

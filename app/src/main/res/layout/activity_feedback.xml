@@ -32,40 +32,35 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
-            android:text="Movie Review"
+            android:text="Review"
             android:textColor="#000000"
             android:textSize="20sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Body Content -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:padding="24dp">
 
-        <!-- Movie/Cinema Selection Box -->
-        <TextView
-            android:id="@+id/tvSelectionInput"
+        <!-- Spinner Selection for Movie/Cinema -->
+        <Spinner
+            android:id="@+id/spinnerSelection"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Movie Title"
-            android:textColor="#000000"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:padding="8dp"
-            android:clickable="true"
-            android:focusable="true"/>
+            android:layout_height="50dp"
+            android:background="@drawable/edittext_border"
+            android:paddingHorizontal="8dp" />
 
         <TextView
             android:id="@+id/tvSelectionError"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Please select [movie title/cinema name]."
+            android:text="Please select an option."
             android:textColor="#FF0000"
             android:textSize="14sp"
             android:visibility="gone"
+            android:layout_marginTop="4dp"
             android:layout_marginBottom="16dp"/>
 
         <!-- Star Rating -->

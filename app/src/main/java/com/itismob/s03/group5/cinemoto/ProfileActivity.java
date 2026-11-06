@@ -79,11 +79,19 @@ public class ProfileActivity extends AppCompatActivity {
         }
 
         if (btnAddMovieReview != null) {
-            btnAddMovieReview.setOnClickListener(v -> showAddReviewDialog("Movie Review"));
+            btnAddMovieReview.setOnClickListener(v -> {
+                Intent intent = new Intent(ProfileActivity.this, FeedbackActivity.class);
+                intent.putExtra("isCinemaReview", false);
+                startActivity(intent);
+            });
         }
 
         if (btnAddCinemaReview != null) {
-            btnAddCinemaReview.setOnClickListener(v -> showAddReviewDialog("Cinema Review"));
+            btnAddCinemaReview.setOnClickListener(v -> {
+                Intent intent = new Intent(ProfileActivity.this, FeedbackActivity.class);
+                intent.putExtra("isCinemaReview", true);
+                startActivity(intent);
+            });
         }
     }
 

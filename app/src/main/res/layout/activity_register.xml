@@ -11,7 +11,7 @@
         android:layout_height="wrap_content"
         android:text="The show's\nabout to start."
         android:textSize="52sp"
-        android:textColor="#3D3D3D"
+        android:textColor="#F5F5F5"
         android:fontFamily="sans-serif-light"
         android:lineSpacingExtra="-8dp"
         android:layout_marginTop="16dp"/>
@@ -21,7 +21,7 @@
         android:layout_height="wrap_content"
         android:text="Sign up before continuing."
         android:textSize="22sp"
-        android:textColor="#8B8B8B"
+        android:textColor="#F5F5F5"
         android:fontFamily="sans-serif-light"
         android:layout_marginTop="8dp"
         android:layout_marginBottom="32dp" />

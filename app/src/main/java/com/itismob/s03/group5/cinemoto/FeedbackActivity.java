@@ -2,16 +2,17 @@ package com.itismob.s03.group5.cinemoto;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.RatingBar;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+import java.util.ArrayList;
 
 public class FeedbackActivity extends AppCompatActivity {
-
-    private boolean isItemSelected = false; // Tracks if a movie/cinema was selected
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -20,52 +21,60 @@ public class FeedbackActivity extends AppCompatActivity {
 
         TextView btnBack = findViewById(R.id.btnBack);
         TextView tvHeaderTitle = findViewById(R.id.tvHeaderTitle);
-        TextView tvSelectionInput = findViewById(R.id.tvSelectionInput);
+        Spinner spinnerSelection = findViewById(R.id.spinnerSelection);
         TextView tvSelectionError = findViewById(R.id.tvSelectionError);
         RatingBar ratingBar = findViewById(R.id.ratingBar);
         TextView tvRatingError = findViewById(R.id.tvRatingError);
         EditText etReview = findViewById(R.id.etReview);
         Button btnSubmit = findViewById(R.id.btnSubmit);
 
-        // Optional: Check Intent to see if this is for a Movie or Cinema
         boolean isCinemaReview = getIntent().getBooleanExtra("isCinemaReview", false);
+
+        ArrayList<String> spinnerItems = new ArrayList<>();
+        spinnerItems.add(isCinemaReview ? "Select a Cinema..." : "Select a Movie...");
+
         if (isCinemaReview) {
             tvHeaderTitle.setText("Cinema Review");
-            tvSelectionInput.setText("Cinema Name");
             tvSelectionError.setText("Please select a cinema name.");
+            spinnerItems.add("SM Manila - Cinema 2");
+            spinnerItems.add("Robinsons Place Manila - Cinema 1");
+            spinnerItems.add("Ayala Malls Manila Bay - Cinema 5");
         } else {
             tvHeaderTitle.setText("Movie Review");
-            tvSelectionInput.setText("Movie Title");
             tvSelectionError.setText("Please select a movie title.");
+            spinnerItems.add("2 Valid Ids");
+            spinnerItems.add("Buddy");
+            spinnerItems.add("Godzilla Minus Zero");
+            spinnerItems.add("Pee Mak");
+            spinnerItems.add("Paradise Lost");
+            spinnerItems.add("Red Crown");
+            spinnerItems.add("Resident Evil");
+            spinnerItems.add("Street Fighter");
+            spinnerItems.add("Vampire Carnival");
+            spinnerItems.add("Whalefall");
+            spinnerItems.add("Wicker");
         }
 
-        // 4. Back button logic -> return to previous screen
-        btnBack.setOnClickListener(v -> finish());
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, spinnerItems);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerSelection.setAdapter(adapter);
 
-        // Dummy logic to simulate selecting a Movie/Cinema in the prototype
-        tvSelectionInput.setOnClickListener(v -> {
-            isItemSelected = true;
-            tvSelectionInput.setText(isCinemaReview ? "SM Megamall" : "The Grand Budapest Hotel");
-            tvSelectionInput.setBackgroundResource(0); // Clear error border
-            tvSelectionError.setVisibility(View.GONE);
-        });
+        btnBack.setOnClickListener(v -> finish());
 
         btnSubmit.setOnClickListener(v -> {
             boolean hasError = false;
 
-            // 1. Check if movie title/cinema name is selected
-            if (!isItemSelected) {
-                tvSelectionInput.setBackgroundResource(R.drawable.bg_selection_error); // Input box becomes red
-                tvSelectionError.setVisibility(View.VISIBLE); // Text appears below
+            if (spinnerSelection.getSelectedItemPosition() == 0) {
+                spinnerSelection.setBackgroundResource(R.drawable.bg_selection_error);
+                tvSelectionError.setVisibility(View.VISIBLE);
                 hasError = true;
             } else {
-                tvSelectionInput.setBackgroundResource(0);
+                spinnerSelection.setBackgroundResource(R.drawable.edittext_border);
                 tvSelectionError.setVisibility(View.GONE);
             }
 
-            // 2. Check if star rating is selected
             if (ratingBar.getRating() == 0) {
-                tvRatingError.setVisibility(View.VISIBLE); // Text appears below stars
+                tvRatingError.setVisibility(View.VISIBLE);
                 hasError = true;
             } else {
                 tvRatingError.setVisibility(View.GONE);
@@ -73,8 +82,7 @@ public class FeedbackActivity extends AppCompatActivity {
 
             if (hasError) return;
 
-            // 3 & 4. Submit with stars (and optional review) -> Toast and return
-            Toast.makeText(this, "Review submitted or smth idk", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Review submitted", Toast.LENGTH_SHORT).show();
             finish();
         });
     }

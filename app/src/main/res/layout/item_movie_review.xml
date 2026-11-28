@@ -6,7 +6,9 @@
     android:paddingVertical="12dp"
     android:paddingHorizontal="18dp"
     android:layout_marginEnd="12dp"
-    android:background="@drawable/bg_review_card_dark">
+    android:background="@drawable/bg_review_card_dark"
+    android:clickable="true"
+    android:focusable="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -48,6 +50,8 @@
         android:layout_height="wrap_content"
         android:text="hot, unmaintained mess"
         android:textColor="#FFFFFF"
-        android:textSize="14sp" />
+        android:textSize="14sp"
+        android:maxLines="2"
+        android:ellipsize="end" />
 
 </LinearLayout>

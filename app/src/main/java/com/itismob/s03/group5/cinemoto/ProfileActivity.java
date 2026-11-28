@@ -4,6 +4,7 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -13,8 +14,12 @@ import android.widget.Toast;
 
 import java.util.ArrayList;
 
+import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -34,6 +39,7 @@ public class ProfileActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
 
         WindowInsetsControllerCompat windowInsetsController =
                 WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
@@ -42,6 +48,20 @@ public class ProfileActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_profile);
+
+        View headerView = findViewById(R.id.header);
+        if (headerView != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(headerView, (v, insets) -> {
+                Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                v.setPadding(
+                        v.getPaddingLeft(),
+                        bars.top,
+                        v.getPaddingRight(),
+                        v.getPaddingBottom()
+                );
+                return insets;
+            });
+        }
 
         initViews();
         setupRecyclerViews();
@@ -63,7 +83,16 @@ public class ProfileActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        loadProfileData();
         setupRecyclerViews();
+    }
+
+    private void loadProfileData() {
+        SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
+        String username = prefs.getString("username", "Profile name");
+        if (tvProfileUserName != null && username != null && !username.isEmpty()) {
+            tvProfileUserName.setText(username);
+        }
     }
 
     private void setupRecyclerViews() {
@@ -94,7 +123,10 @@ public class ProfileActivity extends AppCompatActivity {
         }
 
         if (btnEditProfile != null) {
-            btnEditProfile.setOnClickListener(v -> showEditAvatarDialog());
+            btnEditProfile.setOnClickListener(v -> {
+                Intent intent = new Intent(ProfileActivity.this, EditProfileActivity.class);
+                startActivity(intent);
+            });
         }
 
         if (btnLogout != null) {

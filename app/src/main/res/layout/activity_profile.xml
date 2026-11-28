@@ -8,6 +8,7 @@
 
     <!-- Sticky Header Bar -->
     <LinearLayout
+        android:id="@+id/header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="#205f26"
@@ -16,7 +17,7 @@
         android:paddingLeft="16dp"
         android:paddingRight="16dp"
         android:paddingBottom="16dp"
-        android:paddingTop="40dp"
+        android:paddingTop="16dp"
         android:elevation="4dp">
 
         <ImageButton

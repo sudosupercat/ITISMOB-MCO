@@ -34,7 +34,10 @@
                 android:layout_height="280dp"
                 android:layout_marginTop="-280dp"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp"
+                android:paddingBottom="16dp"
+                android:paddingTop="40dp">
 
                 <ImageButton
                     android:id="@+id/btnBack"
@@ -105,13 +108,21 @@
                     android:text="Test test test test test"/>
 
                 <TextView
+                    style="@style/SectionHeader"
+                    android:text="Director" />
+
+                <TextView
                     android:id="@+id/tvDirector"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="4dp"
                     android:textColor="#333333"
                     android:textSize="14sp"
-                    android:text="Director: Test Test" />
+                    android:text="Test Test" />
+
+                <TextView
+                    style="@style/SectionHeader"
+                    android:text="Cast" />
 
                 <TextView
                     android:id="@+id/tvCast"
@@ -120,7 +131,7 @@
                     android:layout_marginTop="4dp"
                     android:textColor="#333333"
                     android:textSize="14sp"
-                    android:text="Cast: Test Test"/>
+                    android:text="Test Test"/>
 
                 <!-- Reviews -->
                 <TextView

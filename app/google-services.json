@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "964327040876",
+    "project_id": "cinemoto-test",
+    "storage_bucket": "cinemoto-test.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:964327040876:android:1c583d9c7086e1626d3549",
+        "android_client_info": {
+          "package_name": "com.itismob.s03.group5.cinemoto"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA5xUDTWh0G7Yp3Zp0NJCg6OiHhg6zTfgA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

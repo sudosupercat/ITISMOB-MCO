@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -41,4 +42,15 @@ dependencies {
     androidTestImplementation(libs.ext.junit)
     implementation("androidx.recyclerview:recyclerview:1.4.0")
     implementation("de.hdodenhof:circleimageview:3.1.0")
+
+    // Import the Firebase BoM (Bill of Materials)
+    implementation(platform("com.google.firebase:firebase-bom:33.9.0"))
+    // Firestore Dependency
+    implementation("com.google.firebase:firebase-firestore")
+
+
+    // Maps
+    implementation("com.google.android.gms:play-services-maps:20.1.0")
+    // Location Services
+    implementation("com.google.android.gms:play-services-location:21.4.0")
 }

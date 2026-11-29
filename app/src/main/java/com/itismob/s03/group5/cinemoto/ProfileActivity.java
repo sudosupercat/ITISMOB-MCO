@@ -4,6 +4,7 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -11,7 +12,15 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.ArrayList;
+
+import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -30,7 +39,29 @@ public class ProfileActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+
+        WindowInsetsControllerCompat windowInsetsController =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (windowInsetsController != null) {
+            windowInsetsController.setAppearanceLightStatusBars(true);
+        }
+
         setContentView(R.layout.activity_profile);
+
+        View headerView = findViewById(R.id.header);
+        if (headerView != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(headerView, (v, insets) -> {
+                Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                v.setPadding(
+                        v.getPaddingLeft(),
+                        bars.top,
+                        v.getPaddingRight(),
+                        v.getPaddingBottom()
+                );
+                return insets;
+            });
+        }
 
         initViews();
         setupRecyclerViews();
@@ -49,19 +80,39 @@ public class ProfileActivity extends AppCompatActivity {
         rvCinemaReviews = findViewById(R.id.rvCinemaReviews);
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadProfileData();
+        setupRecyclerViews();
+    }
+
+    private void loadProfileData() {
+        SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
+        String username = prefs.getString("username", "Profile name");
+        if (tvProfileUserName != null && username != null && !username.isEmpty()) {
+            tvProfileUserName.setText(username);
+        }
+    }
+
     private void setupRecyclerViews() {
         if (rvNotifications != null) {
             rvNotifications.setLayoutManager(new LinearLayoutManager(this));
-            rvNotifications.setAdapter(new NotificationAdapter(DataGenerator.generateNotificationData()));
+            ArrayList<Notification> notifications = ReminderManager.getInstance().getReminderNotifications();
+            if (notifications.isEmpty()) {
+                ReminderManager.getInstance().loadDemoData();
+                notifications = ReminderManager.getInstance().getReminderNotifications();
+            }
+            rvNotifications.setAdapter(new NotificationAdapter(notifications));
         }
 
         if (rvMovieReviews != null) {
-            rvMovieReviews.setLayoutManager(new LinearLayoutManager(this));
+            rvMovieReviews.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
             rvMovieReviews.setAdapter(new MovieReviewAdapter(DataGenerator.generateMovieReviewData()));
         }
 
         if (rvCinemaReviews != null) {
-            rvCinemaReviews.setLayoutManager(new LinearLayoutManager(this));
+            rvCinemaReviews.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
             rvCinemaReviews.setAdapter(new CinemaReviewAdapter(DataGenerator.generateCinemaReviewData()));
         }
     }
@@ -72,7 +123,10 @@ public class ProfileActivity extends AppCompatActivity {
         }
 
         if (btnEditProfile != null) {
-            btnEditProfile.setOnClickListener(v -> showEditAvatarDialog());
+            btnEditProfile.setOnClickListener(v -> {
+                Intent intent = new Intent(ProfileActivity.this, EditProfileActivity.class);
+                startActivity(intent);
+            });
         }
 
         if (btnLogout != null) {

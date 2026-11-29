@@ -158,6 +158,11 @@ public class DataGenerator {
                 tempList.add(new Cinema("Shangri-La Plaza - Cinema 2", "Regular 2D", "Mandaluyong", "NCR", new String[]{"12:30 PM", "3:30 PM", "6:30 PM", "9:00 PM"}));
                 break;
         }
+
+        for (Cinema c : tempList) {
+            addCoordinates(c);
+        }
+
         return tempList;
     }
 
@@ -168,10 +173,10 @@ public class DataGenerator {
     public static String[][] generateDateData() {
         return new String[][]{
                 {"TODAY", "", ""},
-                {"THU", "22", "OCT"},
-                {"FRI", "23", "OCT"},
-                {"SAT", "24", "OCT"},
-                {"SUN", "25", "OCT"}
+                {"THU", "22", "NOV"},
+                {"FRI", "23", "NOV"},
+                {"SAT", "24", "NOV"},
+                {"SUN", "25", "NOV"}
         };
     }
 
@@ -197,5 +202,29 @@ public class DataGenerator {
         tempList.add(new Notification("Hello, Love, Baby", "SM Manila - Cinema 2", "December 25, 2026 @ 4:30 PM"));
         tempList.add(new Notification("Praybeyt Benjamin", "Robinsons Place Manila - Cinema 1", "October 21, 2026 @ 7:00 PM"));
         return tempList;
+    }
+
+    private static void addCoordinates(Cinema cinema) {
+        String name = cinema.getName();
+
+        if (name.contains("SM Manila")) {
+            cinema.setCoordinates(14.59121538326894, 120.98393470808267);
+        } else if (name.contains("Robinsons Place Manila")) {
+            cinema.setCoordinates(14.57675102347809, 120.9837670853229);
+        } else if (name.contains("SM Megamall")) {
+            cinema.setCoordinates(14.587086544833497, 121.056926631359);
+        } else if (name.contains("SM North EDSA")) {
+            cinema.setCoordinates(14.658088284097909, 121.02985713137635);
+        } else if (name.contains("Ayala Malls Glorietta - Cinema 2")) {
+            cinema.setCoordinates(14.551308902170396, 121.02612154984537);
+        } else if (name.contains("Robinsons Galleria")) {
+            cinema.setCoordinates(14.591900135377514, 121.05969907739382);
+        } else if (name.contains("Shangri-La Plaza - Cinema 1")) {
+            cinema.setCoordinates(14.580881424849327, 121.05527273914117);
+        } else if (name.contains("Vertis North")) {
+            cinema.setCoordinates(14.652121446424175, 121.03581159238638);
+        } else if (name.contains("Robinsons Magnolia")) {
+            cinema.setCoordinates(14.615211175366982, 121.03793237291634);
+        }
     }
 }

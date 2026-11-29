@@ -24,6 +24,9 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.FirebaseFirestore;
+
 public class ProfileActivity extends AppCompatActivity {
 
     private ImageButton btnBack;
@@ -155,13 +158,19 @@ public class ProfileActivity extends AppCompatActivity {
                 .setTitle("Log Out")
                 .setMessage("Are you sure you want to log out?")
                 .setPositiveButton("Log Out", (dialog, which) -> {
+                    FirebaseAuth.getInstance().signOut();
+
                     SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
-                    prefs.edit().putBoolean("is_logged_in", false).apply();
+                    prefs.edit()
+                            .putBoolean("is_logged_in", false)
+                            .remove("username")
+                            .apply();
 
                     Toast.makeText(this, "Logged out successfully", Toast.LENGTH_SHORT).show();
                     Intent intent = new Intent(ProfileActivity.this, LoginActivity.class);
                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(intent);
+                    finish();
                 })
                 .setNegativeButton("Cancel", null)
                 .show();

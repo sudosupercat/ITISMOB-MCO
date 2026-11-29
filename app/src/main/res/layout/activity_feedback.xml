@@ -1,119 +1,176 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#FFFFFF">
+    android:background="#FFFFFF"
+    android:orientation="vertical">
 
-    <!-- Top Header Bar -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="#205f26"
+        android:layout_height="64dp"
+        android:background="#2E5E2E"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
-        android:paddingBottom="16dp"
-        android:paddingTop="40dp"
-        android:gravity="center_vertical">
+        android:paddingHorizontal="16dp">
 
-        <TextView
+        <ImageButton
             android:id="@+id/btnBack"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
             android:background="@drawable/bg_circle_back"
-            android:text="&lt;"
-            android:textColor="#205f26"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:gravity="center"
-            android:clickable="true"
-            android:focusable="true"/>
+            android:contentDescription="Back"
+            android:src="@drawable/ic_arrow_back" />
 
         <TextView
             android:id="@+id/tvHeaderTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:text="Review"
-            android:textColor="#F9F9F9"
+            android:layout_marginStart="14dp"
+            android:text="Movie Review"
+            android:textColor="#FFFFFF"
             android:textSize="20sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:padding="24dp">
+        android:fillViewport="true">
 
-        <!-- Spinner Selection for Movie/Cinema -->
-        <Spinner
-            android:id="@+id/spinnerSelection"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:background="@drawable/edittext_border"
-            android:paddingHorizontal="8dp" />
-
-        <TextView
-            android:id="@+id/tvSelectionError"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Please select an option."
-            android:textColor="#FF0000"
-            android:textSize="14sp"
-            android:visibility="gone"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="16dp"/>
+            android:orientation="vertical"
+            android:padding="20dp">
 
-        <!-- Star Rating -->
-        <RatingBar
-            android:id="@+id/ratingBar"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:numStars="5"
-            android:stepSize="1.0"
-            android:layout_marginTop="8dp"
-            android:progressTint="@color/star_yellow"
-            android:secondaryProgressTint="@color/star_yellow" />
+            <Spinner
+                android:id="@+id/spinnerTarget"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@drawable/edittext_border"
+                android:paddingHorizontal="12dp" />
 
-        <TextView
-            android:id="@+id/tvRatingError"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Please select a star rating."
-            android:textColor="#FF0000"
-            android:textSize="14sp"
-            android:visibility="gone"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="16dp"/>
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="16dp"
+                android:orientation="horizontal">
 
-        <!-- Review Text Area -->
-        <EditText
-            android:id="@+id/etReview"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_review_area"
-            android:gravity="top|start"
-            android:hint="Add a review....."
-            android:textColorHint="#9E9E9E"
-            android:padding="20dp"
-            android:inputType="textMultiLine"
-            android:layout_marginBottom="24dp"/>
+                <ImageView
+                    android:id="@+id/ivStar1"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="6dp"
+                    android:contentDescription="1 Star"
+                    android:src="@android:drawable/btn_star_big_on"
+                    app:tint="#CCCCCC" />
 
-        <!-- Submit Button -->
-        <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/btnSubmit"
-            android:layout_width="wrap_content"
-            android:layout_height="50dp"
-            android:layout_gravity="end"
-            android:background="@drawable/bg_submit_button"
-            android:text="Submit"
-            android:textAllCaps="false"
-            android:textColor="#F9F9F9"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:paddingHorizontal="32dp" />
-    </LinearLayout>
+                <ImageView
+                    android:id="@+id/ivStar2"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="6dp"
+                    android:contentDescription="2 Stars"
+                    android:src="@android:drawable/btn_star_big_on"
+                    app:tint="#CCCCCC" />
+
+                <ImageView
+                    android:id="@+id/ivStar3"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="6dp"
+                    android:contentDescription="3 Stars"
+                    android:src="@android:drawable/btn_star_big_on"
+                    app:tint="#CCCCCC" />
+
+                <ImageView
+                    android:id="@+id/ivStar4"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="6dp"
+                    android:contentDescription="4 Stars"
+                    android:src="@android:drawable/btn_star_big_on"
+                    app:tint="#CCCCCC" />
+
+                <ImageView
+                    android:id="@+id/ivStar5"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:contentDescription="5 Stars"
+                    android:src="@android:drawable/btn_star_big_on"
+                    app:tint="#CCCCCC" />
+            </LinearLayout>
+
+            <EditText
+                android:id="@+id/etReview"
+                android:layout_width="match_parent"
+                android:layout_height="200dp"
+                android:background="#F5F5F5"
+                android:gravity="top|start"
+                android:hint="Add a review....."
+                android:inputType="textMultiLine|textCapSentences"
+                android:padding="16dp"
+                android:textColor="#222222"
+                android:textColorHint="#9E9E9E"
+                android:textSize="16sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnAddPhoto"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:background="@drawable/edittext_border"
+                    android:paddingHorizontal="16dp"
+                    android:text="+ Add Photo"
+                    android:textAllCaps="false"
+                    android:textColor="#222222"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/btnRemovePhoto"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:padding="6dp"
+                    android:text="Remove photo"
+                    android:textColor="#D32F2F"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/ivPhotoPreview"
+                android:layout_width="140dp"
+                android:layout_height="140dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/edittext_border"
+                android:contentDescription="Selected Review Photo"
+                android:padding="2dp"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnSubmit"
+                android:layout_width="wrap_content"
+                android:layout_height="50dp"
+                android:layout_gravity="end"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/bg_submit_button"
+                android:paddingHorizontal="32dp"
+                android:text="Submit"
+                android:textAllCaps="false"
+                android:textColor="#000000"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+    </ScrollView>
 </LinearLayout>

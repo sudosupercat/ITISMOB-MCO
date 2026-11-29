@@ -85,6 +85,12 @@ public class MovieDetailsActivity extends AppCompatActivity {
         } else {
             Toast.makeText(this, "Movie data not found.", Toast.LENGTH_SHORT).show();
         }
+
+        //Redirection on click to FilterActivity
+        /*btnViewShowtimes.setOnClickListener(v -> {
+            Intent intent = new Intent(MovieDetailsActivity.this, FilterActivity.class);
+            startActivity(intent);
+        });*/
     }
 
     private void showCinemaFilterDialog() {

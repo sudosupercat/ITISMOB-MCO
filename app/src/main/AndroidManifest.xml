@@ -13,15 +13,19 @@
         android:theme="@style/Theme.Cinemoto">
 
         <activity
-            android:name=".MainActivity"
+            android:name=".LoginActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".RegisterActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".MovieListActivity"
@@ -29,20 +33,8 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".ProfileActivity"
-            android:exported="true" />
-
-        <activity
-            android:name=".LoginActivity"
-            android:exported="true" />
-
-        <activity
-            android:name=".RegisterActivity"
-            android:exported="true" />
-
-        <activity
-            android:name=".MovieDetailsActivity"
-            android:exported="true"
+            android:name=".MainActivity"
+            android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
     </application>

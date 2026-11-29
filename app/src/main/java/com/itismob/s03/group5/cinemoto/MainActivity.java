@@ -11,7 +11,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class MainActivity extends MovieListActivity {
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

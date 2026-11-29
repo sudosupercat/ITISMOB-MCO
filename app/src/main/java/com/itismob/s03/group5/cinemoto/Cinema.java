@@ -6,6 +6,9 @@ public class Cinema {
     private String location;
     private String region;
     private String[] showtimes;
+    private double latitude;
+    private double longitude;
+    private float distanceKm;
 
     public Cinema(String name, String experience, String location, String region, String[] showtimes) {
         this.name = name;
@@ -15,6 +18,7 @@ public class Cinema {
         this.showtimes = showtimes;
     }
 
+    //Getters
     public String getName() {
         return name;
     }
@@ -32,4 +36,31 @@ public class Cinema {
     }
     public String[] getShowtimes() {return showtimes; }
 
+    public double getLatitude() {
+        return latitude;
+    }
+
+    public double getLongitude() {
+        return longitude;
+    }
+
+    public float getDistanceKm() {
+        return distanceKm;
+    }
+
+    //Setters
+    public void setLatitude(double latitude) {
+        this.latitude = latitude;
+    }
+
+    public void setLongitude(double longitude) {
+        this.longitude = longitude;
+    }
+
+    public void setDistanceKm(float d) {
+        this.distanceKm = d;
+    }
+    public void setCoordinates(double latitude, double longitude) {
+        this.latitude = latitude; this.longitude = longitude;
+    }
 }

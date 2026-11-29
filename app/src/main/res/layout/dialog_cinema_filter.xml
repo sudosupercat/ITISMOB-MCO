@@ -144,6 +144,29 @@
             android:textColor="#333333"
             android:layout_marginBottom="6dp" />
 
+        <!-- Use my location -->
+        <Button
+            android:id="@+id/btnUseLocation"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            android:drawableTint="#217E38"
+            android:text="Use my location"
+            android:textColor="#217E38"
+            android:textSize="13sp"
+            android:textAllCaps="false"/>
+
+        <TextView
+            android:id="@+id/tvLocationStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Location not set"
+            android:textSize="12sp"
+            android:textColor="#666666"
+            android:layout_marginBottom="12dp" />
+
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"

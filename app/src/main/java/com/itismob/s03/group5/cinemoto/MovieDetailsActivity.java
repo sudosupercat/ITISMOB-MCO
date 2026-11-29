@@ -1,10 +1,13 @@
 package com.itismob.s03.group5.cinemoto;
 
+import android.Manifest;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.location.Location;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -17,10 +20,15 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
 import com.google.android.material.checkbox.MaterialCheckBox;
 
 import java.util.ArrayList;
@@ -40,11 +48,25 @@ public class MovieDetailsActivity extends AppCompatActivity {
     private boolean isNotified = false;
     private int selectedDateIndex = 0;
     private Movie currentMovie;
+    private static final int FINE_PERMISSION_CODE = 1;
+    private Location currentLocation;
+    private FusedLocationProviderClient fusedLocationProviderClient;
+    private TextView tvLocationStatus;
+    private Button btnUseLocation;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_movie_details);
+
+        SharedPreferences savedPrefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
+        if (savedPrefs.getBoolean("use_location", false)) {
+            currentLocation = new Location("saved");
+            currentLocation.setLatitude(savedPrefs.getFloat("saved_lat", 0f));
+            currentLocation.setLongitude(savedPrefs.getFloat("saved_lng", 0f));
+        }
+
+        fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(this);
 
         // 1. Link UI Views matching XML layout IDs
         imgPoster = findViewById(R.id.imgPoster);
@@ -138,6 +160,26 @@ public class MovieDetailsActivity extends AppCompatActivity {
             spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
             spCinemasWithin.setAdapter(spinnerAdapter);
         }
+
+        // Location button
+        btnUseLocation = dialogView.findViewById(R.id.btnUseLocation);
+        tvLocationStatus = dialogView.findViewById(R.id.tvLocationStatus);
+
+        if (currentLocation != null) {
+            tvLocationStatus.setText("Using location");
+            btnUseLocation.setText("Stop using location");
+        }
+
+        btnUseLocation.setOnClickListener(v -> {
+            if (currentLocation != null) {
+                // turn it off
+                currentLocation = null;
+                tvLocationStatus.setText("Location not set");
+                btnUseLocation.setText("Use my location");
+            } else {
+                getLastLocation();
+            }
+        });
 
         // Date and Time buttons
         Button btnStartDate = dialogView.findViewById(R.id.btnStartDate);
@@ -237,9 +279,27 @@ public class MovieDetailsActivity extends AppCompatActivity {
         if (btnCancelFilter != null) {
             btnCancelFilter.setOnClickListener(v -> dialog.dismiss());
         }
-
         if (btnApplyFilter != null) {
             btnApplyFilter.setOnClickListener(v -> {
+                int maxKm = Integer.parseInt(
+                        spCinemasWithin.getSelectedItem().toString().replace("km", "").trim());
+
+                if (currentLocation == null) {
+                    Toast.makeText(this, "Location not set, distance filter skipped", Toast.LENGTH_SHORT).show();
+                }
+
+                if (currentLocation != null) {
+                    prefs.edit()
+                            .putBoolean("use_location", true)
+                            .putFloat("saved_lat", (float) currentLocation.getLatitude())
+                            .putFloat("saved_lng", (float) currentLocation.getLongitude())
+                            .apply();
+                } else {
+                    prefs.edit()
+                            .putBoolean("use_location", false)
+                            .apply();
+                }
+
                 prefs.edit()
                         .putBoolean("is_cinema_selected", true)
                         .putBoolean("filter_imax", cbImax != null && cbImax.isChecked())
@@ -252,6 +312,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
                         .putBoolean("filter_ayala", cbAyala != null && cbAyala.isChecked())
                         .putBoolean("filter_robinsons", cbRobinsons != null && cbRobinsons.isChecked())
                         .putBoolean("filter_shang", cbShang != null && cbShang.isChecked())
+                        .putInt("filter_max_km", maxKm)
                         .putString("filter_start_date", btnStartDate != null ? btnStartDate.getText().toString() : "Start Date")
                         .putString("filter_end_date", btnEndDate != null ? btnEndDate.getText().toString() : "End Date")
                         .putString("filter_start_time", btnStartTime != null ? btnStartTime.getText().toString() : "Start Time")
@@ -353,8 +414,11 @@ public class MovieDetailsActivity extends AppCompatActivity {
         boolean anyExperienceChecked = filterImax || filterAGiant || filter4dx || filterScreenX || filterRegular || filter3d;
         boolean anyCompanyChecked = filterSM || filterAyala || filterRobinsons || filterShang;
 
+        int maxKm = prefs.getInt("filter_max_km", 5);
+
         ArrayList<Cinema> rawCinemaList = DataGenerator.generateCinemaData(dateIndex);
         ArrayList<Cinema> cinemaList = new ArrayList<>();
+        Cinema nearestCinema = null;
 
         for (Cinema cinema : rawCinemaList) {
             // 1. Experience filter check
@@ -387,6 +451,23 @@ public class MovieDetailsActivity extends AppCompatActivity {
                 }
             }
 
+            // 3. Distance filter
+            if (currentLocation != null) {
+                float[] out = new float[1];
+                Location.distanceBetween(currentLocation.getLatitude(), currentLocation.getLongitude(),
+                        cinema.getLatitude(), cinema.getLongitude(), out);
+                float distance = out[0] / 1000f;
+                cinema.setDistanceKm(distance);
+
+                if (distance > maxKm) {
+                    continue;
+                }
+
+                if (nearestCinema == null || distance < nearestCinema.getDistanceKm()) {
+                    nearestCinema = cinema;
+                }
+            }
+
             cinemaList.add(cinema);
         }
 
@@ -403,6 +484,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
         for (Cinema cinema : cinemaList) {
             View cinemaView = inflater.inflate(R.layout.item_cinema_showtime, llShowtimes, false);
             TextView tvCinemaName = cinemaView.findViewById(R.id.tvCinemaName);
+            TextView tvDistance = cinemaView.findViewById(R.id.tvDistance);
             TextView tvExperience = cinemaView.findViewById(R.id.tvExperience);
             LinearLayout llSlots = cinemaView.findViewById(R.id.llSlots);
 
@@ -411,6 +493,12 @@ public class MovieDetailsActivity extends AppCompatActivity {
                 tvExperience.setText(cinema.getExperience());
             } else {
                 tvExperience.setVisibility(View.GONE);
+            }
+
+            if (currentLocation != null) {
+                tvDistance.setText(String.format(Locale.getDefault(), "%.1f km away", cinema.getDistanceKm()));
+            } else {
+                tvDistance.setVisibility(View.GONE);
             }
 
             String[] times = cinema.getShowtimes();
@@ -455,6 +543,52 @@ public class MovieDetailsActivity extends AppCompatActivity {
                 }
             }
             llShowtimes.addView(cinemaView);
+        }
+    }
+
+    private void getLastLocation() {
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, FINE_PERMISSION_CODE);
+            return;
+        }
+        tvLocationStatus.setText("Getting location...");
+        fusedLocationProviderClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
+                .addOnSuccessListener(location -> {
+                    if (location != null) {
+                        currentLocation = location;
+                        tvLocationStatus.setText("Using location");
+                    } else {
+                        currentLocation = null;
+                        tvLocationStatus.setText("Location not found");
+                    }
+                })
+                .addOnSuccessListener(location -> {
+                    if (location != null) {
+                        currentLocation = location;
+                        tvLocationStatus.setText("Using location");
+                        btnUseLocation.setText("Stop using location");
+                    } else {
+                        currentLocation = null;
+                        tvLocationStatus.setText("Location not found");
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    currentLocation = null;
+                    tvLocationStatus.setText("Location not found");
+                });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == FINE_PERMISSION_CODE) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                getLastLocation();
+            } else if (tvLocationStatus != null) {
+                tvLocationStatus.setText("Location not found");
+            }
         }
     }
 }

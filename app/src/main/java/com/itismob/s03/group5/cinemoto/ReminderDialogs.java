@@ -28,6 +28,11 @@ public class ReminderDialogs {
         showYesNo(context, null, message,
                 () -> {
                     boolean added = ReminderManager.getInstance().addReminder(screening);
+                    if (added) {
+                        // Phone notifications (status bar): ask permission, then schedule 5, 3, 1 day before
+                        PhoneReminders.requestPermissionIfNeeded(context);
+                        PhoneReminders.schedule(context, screening);
+                    }
                     String title = screening.getMovie().getTitle();
                     Toast.makeText(context,
                             added ? "Notification for " + title + " has been added."

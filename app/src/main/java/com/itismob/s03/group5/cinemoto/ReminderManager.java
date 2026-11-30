@@ -39,7 +39,11 @@ public class ReminderManager {
     public void removeReminder(Screening s) {
         Iterator<Screening> it = reminders.iterator();
         while (it.hasNext()) {
-            if (isSame(it.next(), s)) it.remove();
+            Screening r = it.next();
+            if (isSame(r, s)) {
+                PhoneReminders.cancel(r);
+                it.remove();
+            }
         }
     }
 
@@ -69,7 +73,11 @@ public class ReminderManager {
     public void removeRemindersForMovie(String movieTitle) {
         Iterator<Screening> it = reminders.iterator();
         while (it.hasNext()) {
-            if (it.next().getMovie().getTitle().equals(movieTitle)) it.remove();
+            Screening r = it.next();
+            if (r.getMovie().getTitle().equals(movieTitle)) {
+                PhoneReminders.cancel(r);
+                it.remove();
+            }
         }
     }
 
@@ -80,6 +88,7 @@ public class ReminderManager {
             if (s.getMovie().getTitle().equals(movieTitle)
                     && s.getCinema().getName().equals(cinemaName)
                     && s.getFormattedDateTime().equals(dateTimeStr)) {
+                PhoneReminders.cancel(s);
                 it.remove();
             }
         }

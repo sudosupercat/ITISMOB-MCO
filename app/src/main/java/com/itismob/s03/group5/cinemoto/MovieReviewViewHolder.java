@@ -2,6 +2,9 @@ package com.itismob.s03.group5.cinemoto;
 
 import android.app.AlertDialog;
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.util.Base64;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
@@ -17,6 +20,7 @@ public class MovieReviewViewHolder extends RecyclerView.ViewHolder {
     private ImageView ivMovieRatingBar;
     private TextView tvMovieReviewDate;
     private TextView tvMovieReviewContent;
+    private ImageView ivReviewPhoto;
 
     public MovieReviewViewHolder(@NonNull View itemView) {
         super(itemView);
@@ -24,17 +28,24 @@ public class MovieReviewViewHolder extends RecyclerView.ViewHolder {
         this.ivMovieRatingBar = itemView.findViewById(R.id.ivMovieRatingBar);
         this.tvMovieReviewDate = itemView.findViewById(R.id.tvMovieReviewDate);
         this.tvMovieReviewContent = itemView.findViewById(R.id.tvMovieReviewContent);
+        this.ivReviewPhoto = itemView.findViewById(R.id.ivReviewPhoto);
     }
 
     public void bindData(MovieReview review) {
         if (review.getMovie() != null) {
             this.tvMovieName.setText(review.getMovie().getTitle());
         }
-        this.tvMovieReviewDate.setText(review.getDate());
+
+        String meta = review.getDate() != null ? review.getDate() : "";
+        if (review.getUserName() != null && !review.getUserName().isEmpty()) {
+            meta += " • by " + review.getUserName();
+        }
+        this.tvMovieReviewDate.setText(meta);
         this.tvMovieReviewContent.setText(review.getContent());
         this.ivMovieRatingBar.setImageResource(getRatingDrawable(review.getStars()));
 
-        // Show dialog with full review details when card is clicked
+        bindBase64Image(this.ivReviewPhoto, review.getPhotoBase64());
+
         this.itemView.setOnClickListener(v -> showFullReviewDialog(v.getContext(), review));
     }
 
@@ -44,7 +55,6 @@ public class MovieReviewViewHolder extends RecyclerView.ViewHolder {
         builder.setView(dialogView);
 
         AlertDialog dialog = builder.create();
-
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
         }
@@ -57,6 +67,7 @@ public class MovieReviewViewHolder extends RecyclerView.ViewHolder {
         TextView tvDialogTitle = dialogView.findViewById(R.id.tvDialogTitle);
         ImageView ivDialogRating = dialogView.findViewById(R.id.ivDialogRating);
         TextView tvDialogDate = dialogView.findViewById(R.id.tvDialogDate);
+        ImageView ivDialogPhoto = dialogView.findViewById(R.id.ivDialogPhoto);
         TextView tvDialogContent = dialogView.findViewById(R.id.tvDialogContent);
         Button btnCloseDialog = dialogView.findViewById(R.id.btnCloseDialog);
 
@@ -67,8 +78,14 @@ public class MovieReviewViewHolder extends RecyclerView.ViewHolder {
             ivDialogRating.setImageResource(getRatingDrawable(review.getStars()));
         }
         if (tvDialogDate != null) {
-            tvDialogDate.setText(review.getDate());
+            String meta = review.getDate() != null ? review.getDate() : "";
+            if (review.getUserName() != null && !review.getUserName().isEmpty()) {
+                meta += " • by " + review.getUserName();
+            }
+            tvDialogDate.setText(meta);
         }
+        bindBase64Image(ivDialogPhoto, review.getPhotoBase64());
+
         if (tvDialogContent != null) {
             tvDialogContent.setText(review.getContent());
         }
@@ -77,6 +94,23 @@ public class MovieReviewViewHolder extends RecyclerView.ViewHolder {
         }
 
         dialog.show();
+    }
+
+    private void bindBase64Image(ImageView imageView, String photoBase64) {
+        if (imageView == null) return;
+        if (photoBase64 != null && !photoBase64.isEmpty()) {
+            try {
+                byte[] bytes = Base64.decode(photoBase64, Base64.DEFAULT);
+                Bitmap bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                if (bmp != null) {
+                    imageView.setImageBitmap(bmp);
+                    imageView.setVisibility(View.VISIBLE);
+                    return;
+                }
+            } catch (Exception ignored) { }
+        }
+        imageView.setImageDrawable(null);
+        imageView.setVisibility(View.GONE);
     }
 
     private int getRatingDrawable(int stars) {

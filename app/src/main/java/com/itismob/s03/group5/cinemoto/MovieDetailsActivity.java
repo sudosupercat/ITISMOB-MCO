@@ -4,7 +4,6 @@ import android.Manifest;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.location.Location;
@@ -31,8 +30,16 @@ import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.Priority;
 import com.google.android.material.checkbox.MaterialCheckBox;
 
+import com.google.firebase.Timestamp;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.ListenerRegistration;
+
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 
 public class MovieDetailsActivity extends AppCompatActivity {
@@ -53,6 +60,9 @@ public class MovieDetailsActivity extends AppCompatActivity {
     private FusedLocationProviderClient fusedLocationProviderClient;
     private TextView tvLocationStatus;
     private Button btnUseLocation;
+    private ListenerRegistration reviewsListener;
+    private final ArrayList<MovieReview> movieReviews = new ArrayList<>();
+    private MovieReviewAdapter movieReviewAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -97,7 +107,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
         Movie movie = (Movie) getIntent().getSerializableExtra("MOVIE_DATA");
         currentMovie = movie;
 
-        // 3. Populate dynamic text and poster image from Movie object
+        // 3. Populate dynamic text, poster image, and live Firestore reviews
         if (movie != null) {
             tvTitle.setText(movie.getTitle());
             tvContentRating.setText(movie.getContentRating());
@@ -108,33 +118,60 @@ public class MovieDetailsActivity extends AppCompatActivity {
             tvCast.setText(movie.getCast());
             imgPoster.setImageResource(movie.getImageId());
 
-            // Load reviews for this movie from DataGenerator
-            ArrayList<MovieReview> allReviews = DataGenerator.generateMovieReviewData();
-            ArrayList<MovieReview> movieReviews = new ArrayList<>();
-            for (MovieReview review : allReviews) {
-                if (review.getMovie() != null && review.getMovie().getTitle().equalsIgnoreCase(movie.getTitle())) {
-                    movieReviews.add(review);
-                }
-            }
+            rvReviews.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
+            movieReviewAdapter = new MovieReviewAdapter(movieReviews);
+            rvReviews.setAdapter(movieReviewAdapter);
 
-            rvReviews.setLayoutManager(new LinearLayoutManager(this));
-            if (movieReviews.isEmpty()) {
-                tvNoReviews.setVisibility(View.VISIBLE);
-                rvReviews.setVisibility(View.GONE);
-            } else {
-                tvNoReviews.setVisibility(View.GONE);
-                rvReviews.setVisibility(View.VISIBLE);
-                rvReviews.setAdapter(new MovieReviewAdapter(movieReviews));
-            }
+            listenForMovieReviews(movie);
         } else {
             Toast.makeText(this, "Movie data not found.", Toast.LENGTH_SHORT).show();
         }
+    }
 
-        //Redirection on click to FilterActivity
-        /*btnViewShowtimes.setOnClickListener(v -> {
-            Intent intent = new Intent(MovieDetailsActivity.this, FilterActivity.class);
-            startActivity(intent);
-        });*/
+    private void listenForMovieReviews(Movie movie) {
+        reviewsListener = FirebaseFirestore.getInstance()
+                .collection("movie_reviews")
+                .whereEqualTo("movieTitle", movie.getTitle())
+                .addSnapshotListener((snapshots, error) -> {
+                    if (error != null || snapshots == null) return;
+
+                    List<DocumentSnapshot> docs = new ArrayList<>(snapshots.getDocuments());
+                    Collections.sort(docs, (a, b) -> {
+                        Timestamp t1 = a.getTimestamp("createdAt");
+                        Timestamp t2 = b.getTimestamp("createdAt");
+                        long m1 = t1 != null ? t1.toDate().getTime() : 0L;
+                        long m2 = t2 != null ? t2.toDate().getTime() : 0L;
+                        return Long.compare(m2, m1);
+                    });
+
+                    movieReviews.clear();
+                    SimpleDateFormat sdf = new SimpleDateFormat("'Reviewed on' dd MMM yyyy", Locale.ENGLISH);
+
+                    for (DocumentSnapshot doc : docs) {
+                        String comment = doc.getString("comment");
+                        Long ratingLong = doc.getLong("rating");
+                        int stars = ratingLong != null ? ratingLong.intValue() : 5;
+                        Timestamp ts = doc.getTimestamp("createdAt");
+                        String dateStr = ts != null ? sdf.format(ts.toDate()) : "Reviewed recently";
+
+                        MovieReview review = new MovieReview(movie, comment != null ? comment : "", stars, dateStr);
+                        review.setPhotoBase64(doc.getString("photoBase64"));
+                        review.setUserName(doc.getString("userName"));
+                        movieReviews.add(review);
+                    }
+
+                    if (movieReviewAdapter != null) {
+                        movieReviewAdapter.notifyDataSetChanged();
+                    }
+
+                    if (movieReviews.isEmpty()) {
+                        tvNoReviews.setVisibility(View.VISIBLE);
+                        rvReviews.setVisibility(View.GONE);
+                    } else {
+                        tvNoReviews.setVisibility(View.GONE);
+                        rvReviews.setVisibility(View.VISIBLE);
+                    }
+                });
     }
 
     private void showCinemaFilterDialog() {
@@ -178,7 +215,6 @@ public class MovieDetailsActivity extends AppCompatActivity {
 
         btnUseLocation.setOnClickListener(v -> {
             if (currentLocation != null) {
-                // turn it off
                 currentLocation = null;
                 tvLocationStatus.setText("Location not set");
                 btnUseLocation.setText("Use my location");
@@ -334,14 +370,12 @@ public class MovieDetailsActivity extends AppCompatActivity {
         dialog.show();
     }
 
-    //Check cinema status in onResume so showtimes update automatically when returning from FilterActivity
     @Override
     protected void onResume() {
         super.onResume();
         checkCinemaSelectionAndRender();
     }
 
-    //Checks SharedPreferences to see if cinemas were selected,
     private void checkCinemaSelectionAndRender() {
         SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
         boolean isCinemaSelected = prefs.getBoolean("is_cinema_selected", false);
@@ -355,7 +389,6 @@ public class MovieDetailsActivity extends AppCompatActivity {
         }
     }
 
-    //Inflates date chips and cinema showtime slots from DataGenerator.
     private void displayShowtimesData() {
         tvShowtimesEmpty.setVisibility(View.GONE);
         llDates.setVisibility(View.VISIBLE);
@@ -364,8 +397,6 @@ public class MovieDetailsActivity extends AppCompatActivity {
         llDates.removeAllViews();
 
         LayoutInflater inflater = LayoutInflater.from(this);
-
-        //Populate Date Chips from DataGenerator
         String[][] dates = DataGenerator.generateDateData();
 
         for (int i = 0; i < dates.length; i++) {
@@ -427,7 +458,6 @@ public class MovieDetailsActivity extends AppCompatActivity {
         Cinema nearestCinema = null;
 
         for (Cinema cinema : rawCinemaList) {
-            // 1. Experience filter check
             if (anyExperienceChecked) {
                 boolean experienceMatch = false;
                 String exp = cinema.getExperience() != null ? cinema.getExperience() : "";
@@ -443,7 +473,6 @@ public class MovieDetailsActivity extends AppCompatActivity {
                 }
             }
 
-            // 2. Company filter check
             if (anyCompanyChecked) {
                 boolean companyMatch = false;
                 String name = cinema.getName() != null ? cinema.getName() : "";
@@ -457,7 +486,6 @@ public class MovieDetailsActivity extends AppCompatActivity {
                 }
             }
 
-            // 3. Distance filter
             if (currentLocation != null) {
                 float[] out = new float[1];
                 Location.distanceBetween(currentLocation.getLatitude(), currentLocation.getLongitude(),
@@ -525,14 +553,12 @@ public class MovieDetailsActivity extends AppCompatActivity {
                     }
                     final Screening screening = tempScreening;
 
-                    // Set initial state based on ReminderManager
                     if (ReminderManager.getInstance().hasReminder(screening)) {
                         ivPopcorn.setImageResource(R.drawable.ic_popcorn_selected);
                     } else {
                         ivPopcorn.setImageResource(R.drawable.ic_popcorn_unselected);
                     }
 
-                    // Popcorn Icon click to trigger ReminderDialogs confirmation
                     ivPopcorn.setOnClickListener(v -> {
                         if (ReminderManager.getInstance().hasReminder(screening)) {
                             ReminderManager.getInstance().removeReminder(screening);
@@ -565,15 +591,6 @@ public class MovieDetailsActivity extends AppCompatActivity {
                     if (location != null) {
                         currentLocation = location;
                         tvLocationStatus.setText("Using location");
-                    } else {
-                        currentLocation = null;
-                        tvLocationStatus.setText("Location not found");
-                    }
-                })
-                .addOnSuccessListener(location -> {
-                    if (location != null) {
-                        currentLocation = location;
-                        tvLocationStatus.setText("Using location");
                         btnUseLocation.setText("Stop using location");
                     } else {
                         currentLocation = null;
@@ -595,6 +612,14 @@ public class MovieDetailsActivity extends AppCompatActivity {
             } else if (tvLocationStatus != null) {
                 tvLocationStatus.setText("Location not found");
             }
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (reviewsListener != null) {
+            reviewsListener.remove();
         }
     }
 }

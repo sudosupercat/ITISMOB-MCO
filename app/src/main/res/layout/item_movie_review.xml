@@ -54,4 +54,13 @@
         android:maxLines="2"
         android:ellipsize="end" />
 
+    <ImageView
+        android:id="@+id/ivReviewPhoto"
+        android:layout_width="match_parent"
+        android:layout_height="120dp"
+        android:layout_marginTop="8dp"
+        android:scaleType="centerCrop"
+        android:visibility="gone"
+        android:contentDescription="Movie Review Photo" />
+
 </LinearLayout>

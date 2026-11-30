@@ -12,7 +12,11 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -24,8 +28,11 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.ListenerRegistration;
 
 public class ProfileActivity extends AppCompatActivity {
 
@@ -38,6 +45,13 @@ public class ProfileActivity extends AppCompatActivity {
     private RecyclerView rvNotifications;
     private RecyclerView rvMovieReviews;
     private RecyclerView rvCinemaReviews;
+
+    private ListenerRegistration movieReviewsListener;
+    private ListenerRegistration cinemaReviewsListener;
+    private final ArrayList<MovieReview> userMovieReviews = new ArrayList<>();
+    private final ArrayList<CinemaReview> userCinemaReviews = new ArrayList<>();
+    private MovieReviewAdapter movieReviewAdapter;
+    private CinemaReviewAdapter cinemaReviewAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -69,6 +83,7 @@ public class ProfileActivity extends AppCompatActivity {
         initViews();
         setupRecyclerViews();
         setupClickListeners();
+        listenForUserReviews();
     }
 
     private void initViews() {
@@ -87,7 +102,7 @@ public class ProfileActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         loadProfileData();
-        setupRecyclerViews();
+        refreshNotifications();
     }
 
     private void loadProfileData() {
@@ -101,23 +116,105 @@ public class ProfileActivity extends AppCompatActivity {
     private void setupRecyclerViews() {
         if (rvNotifications != null) {
             rvNotifications.setLayoutManager(new LinearLayoutManager(this));
-            ArrayList<Notification> notifications = ReminderManager.getInstance().getReminderNotifications();
-            if (notifications.isEmpty()) {
-                ReminderManager.getInstance().loadDemoData();
-                notifications = ReminderManager.getInstance().getReminderNotifications();
-            }
-            rvNotifications.setAdapter(new NotificationAdapter(notifications));
+            refreshNotifications();
         }
 
         if (rvMovieReviews != null) {
             rvMovieReviews.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
-            rvMovieReviews.setAdapter(new MovieReviewAdapter(DataGenerator.generateMovieReviewData()));
+            movieReviewAdapter = new MovieReviewAdapter(userMovieReviews);
+            rvMovieReviews.setAdapter(movieReviewAdapter);
         }
 
         if (rvCinemaReviews != null) {
             rvCinemaReviews.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
-            rvCinemaReviews.setAdapter(new CinemaReviewAdapter(DataGenerator.generateCinemaReviewData()));
+            cinemaReviewAdapter = new CinemaReviewAdapter(userCinemaReviews);
+            rvCinemaReviews.setAdapter(cinemaReviewAdapter);
         }
+    }
+
+    private void refreshNotifications() {
+        if (rvNotifications == null) return;
+        ArrayList<Notification> notifications = ReminderManager.getInstance().getReminderNotifications();
+        if (notifications.isEmpty()) {
+            ReminderManager.getInstance().loadDemoData();
+            notifications = ReminderManager.getInstance().getReminderNotifications();
+        }
+        rvNotifications.setAdapter(new NotificationAdapter(notifications));
+    }
+
+    private void listenForUserReviews() {
+        if (FirebaseAuth.getInstance().getCurrentUser() == null) return;
+        String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        SimpleDateFormat sdf = new SimpleDateFormat("'Reviewed on' dd MMM yyyy", Locale.ENGLISH);
+
+        movieReviewsListener = db.collection("movie_reviews")
+                .whereEqualTo("userId", uid)
+                .addSnapshotListener((snapshots, error) -> {
+                    if (error != null || snapshots == null) return;
+
+                    List<DocumentSnapshot> docs = new ArrayList<>(snapshots.getDocuments());
+                    Collections.sort(docs, (a, b) -> {
+                        Timestamp t1 = a.getTimestamp("createdAt");
+                        Timestamp t2 = b.getTimestamp("createdAt");
+                        long m1 = t1 != null ? t1.toDate().getTime() : 0L;
+                        long m2 = t2 != null ? t2.toDate().getTime() : 0L;
+                        return Long.compare(m2, m1);
+                    });
+
+                    userMovieReviews.clear();
+                    for (DocumentSnapshot doc : docs) {
+                        String title = doc.getString("movieTitle");
+                        String comment = doc.getString("comment");
+                        Long ratingLong = doc.getLong("rating");
+                        int stars = ratingLong != null ? ratingLong.intValue() : 5;
+                        Timestamp ts = doc.getTimestamp("createdAt");
+                        String dateStr = ts != null ? sdf.format(ts.toDate()) : "Reviewed recently";
+
+                        Movie movie = new Movie(0, title != null ? title : "Movie", "", "", "", "", "", "");
+                        MovieReview review = new MovieReview(movie, comment != null ? comment : "", stars, dateStr);
+                        review.setPhotoBase64(doc.getString("photoBase64"));
+                        review.setUserName(doc.getString("userName"));
+                        userMovieReviews.add(review);
+                    }
+                    if (movieReviewAdapter != null) {
+                        movieReviewAdapter.notifyDataSetChanged();
+                    }
+                });
+
+        cinemaReviewsListener = db.collection("cinema_reviews")
+                .whereEqualTo("userId", uid)
+                .addSnapshotListener((snapshots, error) -> {
+                    if (error != null || snapshots == null) return;
+
+                    List<DocumentSnapshot> docs = new ArrayList<>(snapshots.getDocuments());
+                    Collections.sort(docs, (a, b) -> {
+                        Timestamp t1 = a.getTimestamp("createdAt");
+                        Timestamp t2 = b.getTimestamp("createdAt");
+                        long m1 = t1 != null ? t1.toDate().getTime() : 0L;
+                        long m2 = t2 != null ? t2.toDate().getTime() : 0L;
+                        return Long.compare(m2, m1);
+                    });
+
+                    userCinemaReviews.clear();
+                    for (DocumentSnapshot doc : docs) {
+                        String cinemaName = doc.getString("cinemaName");
+                        String comment = doc.getString("comment");
+                        Long ratingLong = doc.getLong("rating");
+                        int stars = ratingLong != null ? ratingLong.intValue() : 5;
+                        Timestamp ts = doc.getTimestamp("createdAt");
+                        String dateStr = ts != null ? sdf.format(ts.toDate()) : "Reviewed recently";
+
+                        Cinema cinema = new Cinema(cinemaName != null ? cinemaName : "Cinema", "", "", "", new String[]{});
+                        CinemaReview review = new CinemaReview(cinema, comment != null ? comment : "", stars, dateStr);
+                        review.setPhotoBase64(doc.getString("photoBase64"));
+                        review.setUserName(doc.getString("userName"));
+                        userCinemaReviews.add(review);
+                    }
+                    if (cinemaReviewAdapter != null) {
+                        cinemaReviewAdapter.notifyDataSetChanged();
+                    }
+                });
     }
 
     private void setupClickListeners() {
@@ -213,5 +310,16 @@ public class ProfileActivity extends AppCompatActivity {
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (movieReviewsListener != null) {
+            movieReviewsListener.remove();
+        }
+        if (cinemaReviewsListener != null) {
+            cinemaReviewsListener.remove();
+        }
     }
 }

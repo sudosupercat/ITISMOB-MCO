@@ -50,6 +50,15 @@
         android:layout_weight="1"
         android:layout_marginBottom="16dp">
 
+        <ImageView
+            android:id="@+id/ivDialogPhoto"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:layout_marginBottom="12dp"
+            android:scaleType="centerCrop"
+            android:visibility="gone"
+            android:contentDescription="Full Review Photo" />
+
         <TextView
             android:id="@+id/tvDialogContent"
             android:layout_width="match_parent"

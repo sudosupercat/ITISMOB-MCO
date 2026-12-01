@@ -31,6 +31,7 @@ import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.Priority;
 import com.google.android.material.checkbox.MaterialCheckBox;
+import com.bumptech.glide.Glide;
 
 import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -135,7 +136,16 @@ public class MovieDetailsActivity extends AppCompatActivity {
             tvSynopsis.setText(movie.getSynopsis());
             tvDirector.setText(movie.getDirector());
             tvCast.setText(movie.getCast());
-            imgPoster.setImageResource(movie.getImageId());
+            String posterUrl = movie.getPosterUrl();
+            if (posterUrl != null && !posterUrl.isEmpty()) {
+                Glide.with(this)
+                        .load(posterUrl)
+                        .into(imgPoster);
+            } else if (movie.getImageId() != 0) {
+                imgPoster.setImageResource(movie.getImageId());
+            } else {
+                imgPoster.setImageResource(R.drawable.poster_no_poster);
+            }
 
             rvReviews.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
             movieReviewAdapter = new MovieReviewAdapter(movieReviews);

@@ -239,7 +239,7 @@ public class MovieListActivity extends AppCompatActivity {
 
         if (btnApplyFilter != null) {
             btnApplyFilter.setOnClickListener(v -> {
-                // Save checked dynamic genres
+                  // Save checked dynamic genres
                 selectedGenresSet.clear();
                 if (glGenres != null) {
                     for (int i = 0; i < glGenres.getChildCount(); i++) {
@@ -355,7 +355,7 @@ public class MovieListActivity extends AppCompatActivity {
             m.setTitle(doc.getString("title"));
             m.setContentRating(doc.getString("contentRating"));
             m.setGenre(joinList(doc.get("genre")));
-            m.setRuntime(doc.getString("runtime"));
+            m.setRuntime(parseRuntime(doc.get("runtime")));
             m.setSynopsis(doc.getString("synopsis"));
             m.setDirector(joinList(doc.get("director")));
             m.setCast(joinList(doc.get("cast")));
@@ -373,5 +373,31 @@ public class MovieListActivity extends AppCompatActivity {
             return (String) value;
         }
         return "";
+    }
+
+    private String parseRuntime(Object value) {
+        if (value instanceof Number) {
+            return formatMinutes(((Number) value).longValue());
+        }
+        if (value instanceof String) {
+            String str = ((String) value).trim();
+            try {
+                return formatMinutes(Long.parseLong(str));
+            } catch (NumberFormatException e) {
+                return str;
+            }
+        }
+        if (value instanceof List) {
+            return TextUtils.join(", ", (List<?>) value);
+        }
+        return "";
+    }
+
+    private String formatMinutes(long totalMinutes) {
+        long hours = totalMinutes / 60;
+        long mins = totalMinutes % 60;
+        if (hours > 0 && mins > 0) return hours + "h " + mins + "m";
+        if (hours > 0) return hours + "h";
+        return mins + "m";
     }
 }

@@ -2,6 +2,7 @@ package com.itismob.s03.group5.cinemoto;
 
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -63,8 +64,6 @@ public class MovieListActivity extends AppCompatActivity {
     private boolean isRatingR13Checked = false;
     private boolean isRatingR16Checked = false;
     private boolean isRatingR18Checked = false;
-    // Loading data
-    private boolean serverLoaded = false;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -150,28 +149,35 @@ public class MovieListActivity extends AppCompatActivity {
     }
 
     private void loadGenres() {
-        FirebaseFirestore.getInstance().collection("genres").get()
-                .addOnSuccessListener(snapshot -> {
-                    fetchedGenres.clear();
-                    for (DocumentSnapshot doc : snapshot) {
-                        // Reads the "name" field from the document ID
-                        String genreName = doc.getString("name");
-                        if (genreName == null || genreName.trim().isEmpty()) {
-                            genreName = doc.getId(); // Fallback to doc ID
-                        }
+        CollectionReference ref = FirebaseFirestore.getInstance().collection("genres");
 
-                        if (genreName != null && !genreName.trim().isEmpty() && !fetchedGenres.contains(genreName.trim())) {
-                            fetchedGenres.add(genreName.trim());
-                        }
-                    }
-                    if (fetchedGenres.isEmpty()) {
-                        populateDefaultGenres();
+        ref.get(Source.CACHE)
+                .addOnSuccessListener(snapshot -> {
+                    if (!snapshot.isEmpty()) {
+                        readGenres(snapshot);
+                    } else {
+                        ref.get(Source.SERVER)
+                                .addOnSuccessListener(serverSnapshot -> {
+                                    readGenres(serverSnapshot);
+                                })
+                                .addOnFailureListener(e -> populateDefaultGenres());
                     }
                 })
-                .addOnFailureListener(e -> {
-                    Log.e("MovieListActivity", "Failed to load genres from Firestore: " + e.getMessage());
-                    populateDefaultGenres();
-                });
+                .addOnFailureListener(e -> populateDefaultGenres());
+    }
+
+    private void readGenres(QuerySnapshot snapshot) {
+        fetchedGenres.clear();
+        for (DocumentSnapshot doc : snapshot) {
+            String genreName = doc.getString("name");
+            if (genreName == null || genreName.trim().isEmpty()) {
+                genreName = doc.getId();
+            }
+            if (!genreName.trim().isEmpty() && !fetchedGenres.contains(genreName.trim())) {
+                fetchedGenres.add(genreName.trim());
+            }
+        }
+        if (fetchedGenres.isEmpty()) populateDefaultGenres();
     }
 
     private void populateDefaultGenres() {
@@ -321,18 +327,24 @@ public class MovieListActivity extends AppCompatActivity {
 
     private void loadMovies() {
         CollectionReference ref = FirebaseFirestore.getInstance().collection("movies");
+        SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
 
-        // Load saved movies
-        ref.get(Source.CACHE).addOnSuccessListener(snapshot -> {
-            if (!serverLoaded && !snapshot.isEmpty()) showMovies(snapshot);
-        });
+        long lastFetch = prefs.getLong("movies_last_fetch", 0);
+        boolean isStale = System.currentTimeMillis() - lastFetch > 24 * 60 * 60 * 1000;
 
-        // Load newly added data from server
-        ref.get(Source.SERVER)
+        ref.get(Source.CACHE)
                 .addOnSuccessListener(snapshot -> {
-                    serverLoaded = true;
-                    showMovies(snapshot);
-                });
+                    if (!snapshot.isEmpty()) showMovies(snapshot);
+                    if (snapshot.isEmpty() || isStale) fetchMoviesFromServer(ref, prefs);
+                })
+                .addOnFailureListener(e -> fetchMoviesFromServer(ref, prefs));
+    }
+
+    private void fetchMoviesFromServer(CollectionReference ref, SharedPreferences prefs) {
+        ref.get(Source.SERVER).addOnSuccessListener(snapshot -> {
+            prefs.edit().putLong("movies_last_fetch", System.currentTimeMillis()).apply();
+            showMovies(snapshot);
+        });
     }
 
     private void showMovies(QuerySnapshot snapshot) {

@@ -156,14 +156,14 @@ public class MovieDetailsActivity extends AppCompatActivity {
         String movieTitle = movie.getTitle() != null ? movie.getTitle() : "";
 
         // Query Firestore "screenings" collection
-        db.collection("screenings").get()
+        db.collection("screenings")
+                .whereEqualTo("title", movieTitle) //change to id field once firestore is ok
+                .get()
                 .addOnSuccessListener(snapshot -> {
                     firestoreScreenings.clear();
+
                     for (DocumentSnapshot doc : snapshot) {
-                        String mRef = doc.getString("movie");
-                        if (mRef != null && (mRef.equalsIgnoreCase(movieId) || mRef.equalsIgnoreCase(movieTitle))) {
-                            firestoreScreenings.add(doc);
-                        }
+                        firestoreScreenings.add(doc);
                     }
 
                     // Query Firestore "cinemas" collection

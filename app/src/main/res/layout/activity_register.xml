@@ -32,7 +32,6 @@
             android:layout_marginTop="8dp"
             android:layout_marginBottom="32dp" />
 
-        <!-- First Name -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -58,7 +57,6 @@
             android:visibility="gone"
             android:layout_marginBottom="8dp"/>
 
-        <!-- Last Name -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -84,7 +82,6 @@
             android:visibility="gone"
             android:layout_marginBottom="8dp"/>
 
-        <!-- Username -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -111,7 +108,6 @@
             android:visibility="gone"
             android:layout_marginBottom="8dp"/>
 
-        <!-- Contact Number (PH Flag +63 + 09 prefix) -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -168,7 +164,6 @@
             android:visibility="gone"
             android:layout_marginBottom="8dp"/>
 
-        <!-- Email -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -194,7 +189,6 @@
             android:visibility="gone"
             android:layout_marginBottom="8dp"/>
 
-        <!-- Password with Eye Toggle -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -223,7 +217,6 @@
                 android:paddingVertical="0dp" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Live Password Strength Meter -->
         <LinearLayout
             android:id="@+id/layoutPasswordStrength"
             android:layout_width="match_parent"
@@ -250,7 +243,6 @@
                 android:textColor="#3D3D3D" />
         </LinearLayout>
 
-        <!-- Password Rules Checklist -->
         <LinearLayout
             android:id="@+id/layoutPasswordRules"
             android:layout_width="match_parent"
@@ -301,7 +293,6 @@
             android:visibility="gone"
             android:layout_marginBottom="8dp"/>
 
-        <!-- Confirm Password with Eye Toggle -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

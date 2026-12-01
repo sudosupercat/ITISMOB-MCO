@@ -30,52 +30,14 @@
             android:textColor="#333333"
             android:layout_marginBottom="6dp" />
 
+        <!-- Dynamic Genres Container (2 columns) -->
         <GridLayout
+            android:id="@+id/glGenres"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:columnCount="3"
-            android:layout_marginBottom="16dp">
-
-            <com.google.android.material.checkbox.MaterialCheckBox
-                android:id="@+id/cbHorror"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Horror"
-                app:buttonTint="#217E38"
-                app:buttonIconTint="#FFFFFF"/>
-
-            <com.google.android.material.checkbox.MaterialCheckBox
-                android:id="@+id/cbComedy"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Comedy"
-                app:buttonTint="#217E38"
-                app:buttonIconTint="#FFFFFF" />
-
-            <com.google.android.material.checkbox.MaterialCheckBox
-                android:id="@+id/cbDrama"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Drama"
-                app:buttonTint="#217E38"
-                app:buttonIconTint="#FFFFFF" />
-
-            <com.google.android.material.checkbox.MaterialCheckBox
-                android:id="@+id/cbSciFi"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Sci-Fi"
-                app:buttonTint="#217E38"
-                app:buttonIconTint="#FFFFFF" />
-
-            <com.google.android.material.checkbox.MaterialCheckBox
-                android:id="@+id/cbAction"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Action"
-                app:buttonTint="#217E38"
-                app:buttonIconTint="#FFFFFF" />
-        </GridLayout>
+            android:columnCount="2"
+            android:layout_marginBottom="8dp"
+            android:useDefaultMargins="false"/>
 
         <!-- Content Rating Section -->
         <TextView

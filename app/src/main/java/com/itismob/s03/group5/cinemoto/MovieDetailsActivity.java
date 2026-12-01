@@ -64,6 +64,15 @@ public class MovieDetailsActivity extends AppCompatActivity {
     private final ArrayList<MovieReview> movieReviews = new ArrayList<>();
     private MovieReviewAdapter movieReviewAdapter;
 
+    // Cinema Filter Date/Time Range State
+    private final Calendar filterStartDateCal = Calendar.getInstance();
+    private final Calendar filterEndDateCal = Calendar.getInstance();
+    private boolean hasFilterStartDate = false;
+    private boolean hasFilterEndDate = false;
+
+    private int filterStartTimeMinutes = -1;
+    private int filterEndTimeMinutes = -1;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -274,20 +283,72 @@ public class MovieDetailsActivity extends AppCompatActivity {
 
         if (btnStartDate != null) {
             btnStartDate.setOnClickListener(v -> {
-                Calendar cal = Calendar.getInstance();
+                Calendar today = Calendar.getInstance();
+                today.set(Calendar.HOUR_OF_DAY, 0);
+                today.set(Calendar.MINUTE, 0);
+                today.set(Calendar.SECOND, 0);
+                today.set(Calendar.MILLISECOND, 0);
+
+                Calendar maxCal = Calendar.getInstance();
+                maxCal.add(Calendar.MONTH, 3);
+
+                Calendar cal = hasFilterStartDate ? filterStartDateCal : Calendar.getInstance();
                 DatePickerDialog datePickerDialog = new DatePickerDialog(this, (view, year, month, dayOfMonth) -> {
-                    btnStartDate.setText(dayOfMonth + "/" + (month + 1) + "/" + year);
+                    filterStartDateCal.set(year, month, dayOfMonth, 0, 0, 0);
+                    filterStartDateCal.set(Calendar.MILLISECOND, 0);
+                    hasFilterStartDate = true;
+
+                    String dateStr = String.format(Locale.getDefault(), "%02d/%02d/%d", dayOfMonth, month + 1, year);
+                    btnStartDate.setText(dateStr);
+
+                    if (hasFilterEndDate && filterEndDateCal.before(filterStartDateCal)) {
+                        hasFilterEndDate = false;
+                        if (btnEndDate != null) btnEndDate.setText("End Date");
+                        Toast.makeText(this, "End date reset because it was earlier than start date", Toast.LENGTH_SHORT).show();
+                    }
                 }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH));
+
+                datePickerDialog.getDatePicker().setMinDate(today.getTimeInMillis());
+                datePickerDialog.getDatePicker().setMaxDate(maxCal.getTimeInMillis());
+
                 datePickerDialog.show();
             });
         }
 
         if (btnEndDate != null) {
             btnEndDate.setOnClickListener(v -> {
-                Calendar cal = Calendar.getInstance();
+                Calendar today = Calendar.getInstance();
+                today.set(Calendar.HOUR_OF_DAY, 0);
+                today.set(Calendar.MINUTE, 0);
+                today.set(Calendar.SECOND, 0);
+                today.set(Calendar.MILLISECOND, 0);
+
+                Calendar maxCal = Calendar.getInstance();
+                maxCal.add(Calendar.MONTH, 3);
+
+                Calendar cal = hasFilterEndDate ? filterEndDateCal : (hasFilterStartDate ? (Calendar) filterStartDateCal.clone() : Calendar.getInstance());
                 DatePickerDialog datePickerDialog = new DatePickerDialog(this, (view, year, month, dayOfMonth) -> {
-                    btnEndDate.setText(dayOfMonth + "/" + (month + 1) + "/" + year);
+                    Calendar selectedCal = Calendar.getInstance();
+                    selectedCal.set(year, month, dayOfMonth, 0, 0, 0);
+                    selectedCal.set(Calendar.MILLISECOND, 0);
+
+                    if (hasFilterStartDate && selectedCal.before(filterStartDateCal)) {
+                        Toast.makeText(this, "End date cannot be earlier than start date!", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    filterEndDateCal.set(year, month, dayOfMonth, 0, 0, 0);
+                    filterEndDateCal.set(Calendar.MILLISECOND, 0);
+                    hasFilterEndDate = true;
+
+                    String dateStr = String.format(Locale.getDefault(), "%02d/%02d/%d", dayOfMonth, month + 1, year);
+                    btnEndDate.setText(dateStr);
                 }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH));
+
+                long minTime = hasFilterStartDate ? filterStartDateCal.getTimeInMillis() : today.getTimeInMillis();
+                datePickerDialog.getDatePicker().setMinDate(minTime);
+                datePickerDialog.getDatePicker().setMaxDate(maxCal.getTimeInMillis());
+
                 datePickerDialog.show();
             });
         }
@@ -296,9 +357,21 @@ public class MovieDetailsActivity extends AppCompatActivity {
             btnStartTime.setOnClickListener(v -> {
                 Calendar cal = Calendar.getInstance();
                 TimePickerDialog timePickerDialog = new TimePickerDialog(this, (view, hourOfDay, minute) -> {
-                    String timeStr = String.format(Locale.getDefault(), "%02d:%02d", hourOfDay, minute);
+                    int hour12 = hourOfDay % 12;
+                    if (hour12 == 0) hour12 = 12;
+                    String amPm = (hourOfDay >= 12) ? "PM" : "AM";
+                    String timeStr = String.format(Locale.getDefault(), "%d:%02d %s", hour12, minute, amPm);
+
+                    int selectedMinutes = hourOfDay * 60 + minute;
+                    if (filterEndTimeMinutes != -1 && selectedMinutes > filterEndTimeMinutes) {
+                        filterEndTimeMinutes = -1;
+                        if (btnEndTime != null) btnEndTime.setText("End Time");
+                        Toast.makeText(this, "End time reset because it was earlier than start time", Toast.LENGTH_SHORT).show();
+                    }
+
+                    filterStartTimeMinutes = selectedMinutes;
                     btnStartTime.setText(timeStr);
-                }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), true);
+                }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), false);
                 timePickerDialog.show();
             });
         }
@@ -307,9 +380,20 @@ public class MovieDetailsActivity extends AppCompatActivity {
             btnEndTime.setOnClickListener(v -> {
                 Calendar cal = Calendar.getInstance();
                 TimePickerDialog timePickerDialog = new TimePickerDialog(this, (view, hourOfDay, minute) -> {
-                    String timeStr = String.format(Locale.getDefault(), "%02d:%02d", hourOfDay, minute);
+                    int selectedMinutes = hourOfDay * 60 + minute;
+                    if (filterStartTimeMinutes != -1 && selectedMinutes < filterStartTimeMinutes) {
+                        Toast.makeText(this, "End time cannot be earlier than start time!", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    int hour12 = hourOfDay % 12;
+                    if (hour12 == 0) hour12 = 12;
+                    String amPm = (hourOfDay >= 12) ? "PM" : "AM";
+                    String timeStr = String.format(Locale.getDefault(), "%d:%02d %s", hour12, minute, amPm);
+
+                    filterEndTimeMinutes = selectedMinutes;
                     btnEndTime.setText(timeStr);
-                }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), true);
+                }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), false);
                 timePickerDialog.show();
             });
         }
@@ -323,6 +407,16 @@ public class MovieDetailsActivity extends AppCompatActivity {
         }
         if (btnApplyFilter != null) {
             btnApplyFilter.setOnClickListener(v -> {
+                if (hasFilterStartDate && hasFilterEndDate && filterEndDateCal.before(filterStartDateCal)) {
+                    Toast.makeText(this, "End date cannot be earlier than start date!", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                if (filterStartTimeMinutes != -1 && filterEndTimeMinutes != -1 && filterEndTimeMinutes < filterStartTimeMinutes) {
+                    Toast.makeText(this, "End time cannot be earlier than start time!", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
                 int maxKm = Integer.parseInt(
                         spCinemasWithin.getSelectedItem().toString().replace("km", "").trim());
 

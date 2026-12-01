@@ -1,18 +1,17 @@
 package com.itismob.s03.group5.cinemoto;
 
 import android.app.AlertDialog;
-import android.app.DatePickerDialog;
-import android.app.TimePickerDialog;
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.GridLayout;
 import android.widget.ImageButton;
-import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -26,13 +25,14 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.ArrayList;
-import java.util.Calendar;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
+import java.util.Set;
 
 import de.hdodenhof.circleimageview.CircleImageView;
 
@@ -48,19 +48,16 @@ public class MovieListActivity extends AppCompatActivity {
     // Search query state
     private String currentSearchText = "";
 
-    // Store movie filter states
-    private boolean isHorrorChecked = false;
-    private boolean isComedyChecked = false;
-    private boolean isDramaChecked = false;
-    private boolean isSciFiChecked = false;
-    private boolean isActionChecked = false;
+    // Dynamic Genres from Firestore
+    private final List<String> fetchedGenres = new ArrayList<>();
+    private final Set<String> selectedGenresSet = new HashSet<>();
 
+    // Content Rating filter states
     private boolean isRatingGChecked = false;
     private boolean isRatingPGChecked = false;
     private boolean isRatingR13Checked = false;
     private boolean isRatingR16Checked = false;
     private boolean isRatingR18Checked = false;
-
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -83,7 +80,7 @@ public class MovieListActivity extends AppCompatActivity {
         View header = findViewById(R.id.header);
         rvMovieList = findViewById(R.id.rvMovieList);
 
-        // System bar insets handling to keep list bottom above navigation bar
+        // System bar insets handling
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             header.setPadding(header.getPaddingLeft(), bars.top,
@@ -99,27 +96,23 @@ public class MovieListActivity extends AppCompatActivity {
             return insets;
         });
 
-//        this.movie = DataGenerator.generateMovieData();
-
         this.movie = new ArrayList<>();
-
         this.rvMovieList.setLayoutManager(new GridLayoutManager(this, 2));
-
         this.adapter = new MovieAdapter(this.movie);
-
         this.rvMovieList.setAdapter(adapter);
 
+        // Load Movies and Genres from Firestore
+        loadGenres();
         loadMovies();
 
-        //Clicking the profile image will lead to the Profile Activity
+        // Profile click navigation
         profile_image = findViewById(R.id.profile_image);
-
         profile_image.setOnClickListener(v -> {
             Intent intent = new Intent(MovieListActivity.this, ProfileActivity.class);
             startActivity(intent);
         });
 
-        //Search Bar Logic
+        // Search Bar Logic
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextChange(String newText) {
@@ -134,11 +127,46 @@ public class MovieListActivity extends AppCompatActivity {
             }
         });
 
-        //Open filter dialog if filter button is clicked
+        // Filter button click logic
         ivFilters = findViewById(R.id.ivMovieFilters);
-
         if (ivFilters != null) {
             ivFilters.setOnClickListener(v -> showFilterDialog());
+        }
+    }
+
+    private void loadGenres() {
+        FirebaseFirestore.getInstance().collection("genres").get()
+                .addOnSuccessListener(snapshot -> {
+                    fetchedGenres.clear();
+                    for (DocumentSnapshot doc : snapshot) {
+                        // Reads the "name" field from the document ID
+                        String genreName = doc.getString("name");
+                        if (genreName == null || genreName.trim().isEmpty()) {
+                            genreName = doc.getId(); // Fallback to doc ID
+                        }
+
+                        if (genreName != null && !genreName.trim().isEmpty() && !fetchedGenres.contains(genreName.trim())) {
+                            fetchedGenres.add(genreName.trim());
+                        }
+                    }
+                    if (fetchedGenres.isEmpty()) {
+                        populateDefaultGenres();
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    Log.e("MovieListActivity", "Failed to load genres from Firestore: " + e.getMessage());
+                    populateDefaultGenres();
+                });
+    }
+
+    private void populateDefaultGenres() {
+        if (fetchedGenres.isEmpty()) {
+            fetchedGenres.add("Horror");
+            fetchedGenres.add("Comedy");
+            fetchedGenres.add("Drama");
+            fetchedGenres.add("Sci-Fi");
+            fetchedGenres.add("Action");
+            fetchedGenres.add("Thriller");
         }
     }
 
@@ -149,42 +177,36 @@ public class MovieListActivity extends AppCompatActivity {
 
         AlertDialog dialog = builder.create();
 
-        // Checkboxes
-        CheckBox cbHorror = dialogView.findViewById(R.id.cbHorror);
-        CheckBox cbComedy = dialogView.findViewById(R.id.cbComedy);
-        CheckBox cbDrama = dialogView.findViewById(R.id.cbDrama);
-        CheckBox cbSciFi = dialogView.findViewById(R.id.cbSciFi);
-        CheckBox cbAction = dialogView.findViewById(R.id.cbAction);
+        // 1. Dynamic Genres Grid
+        GridLayout glGenres = dialogView.findViewById(R.id.glGenres);
+        if (glGenres != null) {
+            glGenres.removeAllViews();
+            for (String genreName : fetchedGenres) {
+                MaterialCheckBox cb = new MaterialCheckBox(this);
+                cb.setText(genreName); // Sets the genre name from the "name" field
+                cb.setButtonTintList(ColorStateList.valueOf(Color.parseColor("#217E38")));
+                cb.setButtonIconTintList(ColorStateList.valueOf(Color.WHITE));
 
+                if (selectedGenresSet.contains(genreName)) {
+                    cb.setChecked(true);
+                }
+
+                glGenres.addView(cb);
+            }
+        }
+
+        // 2. Content Rating Checkboxes
         CheckBox cbRatingG = dialogView.findViewById(R.id.cbRatingG);
         CheckBox cbRatingPG = dialogView.findViewById(R.id.cbRatingPG);
         CheckBox cbRatingR13 = dialogView.findViewById(R.id.cbRatingR13);
         CheckBox cbRatingR16 = dialogView.findViewById(R.id.cbRatingR16);
         CheckBox cbRatingR18 = dialogView.findViewById(R.id.cbRatingR18);
 
-
-        // Restore persisted states when dialog opens
-        if (cbHorror != null) cbHorror.setChecked(isHorrorChecked);
-        if (cbComedy != null) cbComedy.setChecked(isComedyChecked);
-        if (cbDrama != null) cbDrama.setChecked(isDramaChecked);
-        if (cbSciFi != null) cbSciFi.setChecked(isSciFiChecked);
-        if (cbAction != null) cbAction.setChecked(isActionChecked);
-
         if (cbRatingG != null) cbRatingG.setChecked(isRatingGChecked);
         if (cbRatingPG != null) cbRatingPG.setChecked(isRatingPGChecked);
         if (cbRatingR13 != null) cbRatingR13.setChecked(isRatingR13Checked);
         if (cbRatingR16 != null) cbRatingR16.setChecked(isRatingR16Checked);
         if (cbRatingR18 != null) cbRatingR18.setChecked(isRatingR18Checked);
-
-        // Distance Spinner (optional)
-        View spCinemasWithinView = dialogView.findViewById(R.id.spCinemasWithin);
-        if (spCinemasWithinView instanceof Spinner) {
-            Spinner spCinemasWithin = (Spinner) spCinemasWithinView;
-            String[] distanceOptions = {"5km", "10km", "15km", "20km"};
-            ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, distanceOptions);
-            spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-            spCinemasWithin.setAdapter(spinnerAdapter);
-        }
 
         // Action Buttons
         Button btnCancelFilter = dialogView.findViewById(R.id.btnCancelFilter);
@@ -196,14 +218,21 @@ public class MovieListActivity extends AppCompatActivity {
 
         if (btnApplyFilter != null) {
             btnApplyFilter.setOnClickListener(v -> {
+                // Save checked dynamic genres
+                selectedGenresSet.clear();
+                if (glGenres != null) {
+                    for (int i = 0; i < glGenres.getChildCount(); i++) {
+                        View child = glGenres.getChildAt(i);
+                        if (child instanceof CheckBox) {
+                            CheckBox cb = (CheckBox) child;
+                            if (cb.isChecked()) {
+                                selectedGenresSet.add(cb.getText().toString());
+                            }
+                        }
+                    }
+                }
 
-                // Persist current dialog choices
-                if (cbHorror != null) isHorrorChecked = cbHorror.isChecked();
-                if (cbComedy != null) isComedyChecked = cbComedy.isChecked();
-                if (cbDrama != null) isDramaChecked = cbDrama.isChecked();
-                if (cbSciFi != null) isSciFiChecked = cbSciFi.isChecked();
-                if (cbAction != null) isActionChecked = cbAction.isChecked();
-
+                // Save rating choices
                 if (cbRatingG != null) isRatingGChecked = cbRatingG.isChecked();
                 if (cbRatingPG != null) isRatingPGChecked = cbRatingPG.isChecked();
                 if (cbRatingR13 != null) isRatingR13Checked = cbRatingR13.isChecked();
@@ -220,13 +249,6 @@ public class MovieListActivity extends AppCompatActivity {
     }
 
     private void applyMovieFilters() {
-        ArrayList<String> selectedGenres = new ArrayList<>();
-        if (isHorrorChecked) selectedGenres.add("Horror");
-        if (isComedyChecked) selectedGenres.add("Comedy");
-        if (isDramaChecked) selectedGenres.add("Drama");
-        if (isSciFiChecked) selectedGenres.add("Sci-Fi");
-        if (isActionChecked) selectedGenres.add("Action");
-
         ArrayList<String> selectedRatings = new ArrayList<>();
         if (isRatingGChecked) selectedRatings.add("G");
         if (isRatingPGChecked) selectedRatings.add("PG");
@@ -244,10 +266,10 @@ public class MovieListActivity extends AppCompatActivity {
                 }
             }
 
-            // 2. Genre check (if genres are selected)
-            if (!selectedGenres.isEmpty()) {
+            // 2. Genre check (using dynamic genres set)
+            if (!selectedGenresSet.isEmpty()) {
                 boolean genreMatch = false;
-                for (String genre : selectedGenres) {
+                for (String genre : selectedGenresSet) {
                     if (m.getGenre() != null && m.getGenre().toLowerCase().contains(genre.toLowerCase())) {
                         genreMatch = true;
                         break;
@@ -281,6 +303,7 @@ public class MovieListActivity extends AppCompatActivity {
 
         adapter.setFilteredList(filteredList);
     }
+
     private void loadMovies() {
         FirebaseFirestore.getInstance().collection("movies").get()
                 .addOnSuccessListener(snapshot -> {

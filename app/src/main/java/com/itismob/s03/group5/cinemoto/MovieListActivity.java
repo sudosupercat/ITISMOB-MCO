@@ -5,6 +5,8 @@ import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.TextUtils;
+import android.util.Log;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -24,8 +26,12 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.List;
 import java.util.Locale;
 
 import de.hdodenhof.circleimageview.CircleImageView;
@@ -93,13 +99,17 @@ public class MovieListActivity extends AppCompatActivity {
             return insets;
         });
 
-        this.movie = DataGenerator.generateMovieData();
+//        this.movie = DataGenerator.generateMovieData();
+
+        this.movie = new ArrayList<>();
 
         this.rvMovieList.setLayoutManager(new GridLayoutManager(this, 2));
 
         this.adapter = new MovieAdapter(this.movie);
 
         this.rvMovieList.setAdapter(adapter);
+
+        loadMovies();
 
         //Clicking the profile image will lead to the Profile Activity
         profile_image = findViewById(R.id.profile_image);
@@ -238,7 +248,7 @@ public class MovieListActivity extends AppCompatActivity {
             if (!selectedGenres.isEmpty()) {
                 boolean genreMatch = false;
                 for (String genre : selectedGenres) {
-                    if (m.getGenre() != null && m.getGenre().equalsIgnoreCase(genre)) {
+                    if (m.getGenre() != null && m.getGenre().toLowerCase().contains(genre.toLowerCase())) {
                         genreMatch = true;
                         break;
                     }
@@ -270,5 +280,38 @@ public class MovieListActivity extends AppCompatActivity {
         }
 
         adapter.setFilteredList(filteredList);
+    }
+    private void loadMovies() {
+        FirebaseFirestore.getInstance().collection("movies").get()
+                .addOnSuccessListener(snapshot -> {
+                    movie.clear();
+                    for (DocumentSnapshot doc : snapshot) {
+                        Movie m = new Movie();
+                        m.setId(doc.getId());
+                        m.setTitle(doc.getString("title"));
+                        m.setContentRating(doc.getString("contentRating"));
+                        m.setGenre(joinList(doc.get("genre")));
+                        m.setRuntime(doc.getString("runtime"));
+                        m.setSynopsis(doc.getString("synopsis"));
+                        m.setDirector(joinList(doc.get("director")));
+                        m.setCast(joinList(doc.get("cast")));
+                        m.setPosterUrl(doc.getString("posterUrl"));
+                        movie.add(m);
+                    }
+                    applyMovieFilters();
+                })
+                .addOnFailureListener(e ->
+                        Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show()
+                );
+    }
+
+    private String joinList(Object value) {
+        if (value instanceof List) {
+            return TextUtils.join(", ", (List<?>) value);
+        }
+        if (value instanceof String) {
+            return (String) value;
+        }
+        return "";
     }
 }

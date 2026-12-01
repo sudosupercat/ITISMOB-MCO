@@ -11,6 +11,12 @@ public class Movie implements Serializable {
     private String synopsis;
     private String director;
     private String cast;
+    private String id;
+    private String posterUrl;
+
+    public Movie() {
+
+    }
 
     public Movie(int imageId, String title, String contentRating, String genre, String runtime, String synopsis, String director, String cast) {
         this.imageId = imageId;
@@ -53,5 +59,52 @@ public class Movie implements Serializable {
 
     public String getCast() {
         return cast;
+    }
+
+    public String getId() {
+        return id;
+    }
+    public String getPosterUrl() {
+        return posterUrl;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setImageId(int imageId) {
+        this.imageId = imageId;
+    }
+
+    public void setContentRating(String contentRating) {
+        this.contentRating = contentRating;
+    }
+
+    public void setGenre(String genre) {
+        this.genre = genre;
+    }
+
+    public void setRuntime(String runtime) {
+        this.runtime = runtime;
+    }
+
+    public void setSynopsis(String synopsis) {
+        this.synopsis = synopsis;
+    }
+
+    public void setDirector(String director) {
+        this.director = director;
+    }
+
+    public void setCast(String cast) {
+        this.cast = cast;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public void setPosterUrl(String posterUrl) {
+        this.posterUrl = posterUrl;
     }
 }

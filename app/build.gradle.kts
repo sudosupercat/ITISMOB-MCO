@@ -54,4 +54,7 @@ dependencies {
     implementation("com.google.android.gms:play-services-maps:20.1.0")
     // Location Services
     implementation("com.google.android.gms:play-services-location:21.4.0")
+
+    // Load Images from the internet (movie posters)
+    implementation("com.github.bumptech.glide:glide:5.0.10")
 }

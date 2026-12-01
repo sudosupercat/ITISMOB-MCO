@@ -25,9 +25,14 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.firebase.firestore.CollectionReference;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FirebaseFirestoreSettings;
+import com.google.firebase.firestore.PersistentCacheSettings;
+import com.google.firebase.firestore.QuerySnapshot;
+import com.google.firebase.firestore.Source;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -58,7 +63,8 @@ public class MovieListActivity extends AppCompatActivity {
     private boolean isRatingR13Checked = false;
     private boolean isRatingR16Checked = false;
     private boolean isRatingR18Checked = false;
-
+    // Loading data
+    private boolean serverLoaded = false;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -95,6 +101,15 @@ public class MovieListActivity extends AppCompatActivity {
             }
             return insets;
         });
+
+        try {
+            FirebaseFirestoreSettings settings = new FirebaseFirestoreSettings.Builder()
+                    .setLocalCacheSettings(PersistentCacheSettings.newBuilder().build())
+                    .build();
+            FirebaseFirestore.getInstance().setFirestoreSettings(settings);
+        } catch (IllegalStateException e) {
+
+        }
 
         this.movie = new ArrayList<>();
         this.rvMovieList.setLayoutManager(new GridLayoutManager(this, 2));
@@ -305,27 +320,37 @@ public class MovieListActivity extends AppCompatActivity {
     }
 
     private void loadMovies() {
-        FirebaseFirestore.getInstance().collection("movies").get()
+        CollectionReference ref = FirebaseFirestore.getInstance().collection("movies");
+
+        // Load saved movies
+        ref.get(Source.CACHE).addOnSuccessListener(snapshot -> {
+            if (!serverLoaded && !snapshot.isEmpty()) showMovies(snapshot);
+        });
+
+        // Load newly added data from server
+        ref.get(Source.SERVER)
                 .addOnSuccessListener(snapshot -> {
-                    movie.clear();
-                    for (DocumentSnapshot doc : snapshot) {
-                        Movie m = new Movie();
-                        m.setId(doc.getId());
-                        m.setTitle(doc.getString("title"));
-                        m.setContentRating(doc.getString("contentRating"));
-                        m.setGenre(joinList(doc.get("genre")));
-                        m.setRuntime(doc.getString("runtime"));
-                        m.setSynopsis(doc.getString("synopsis"));
-                        m.setDirector(joinList(doc.get("director")));
-                        m.setCast(joinList(doc.get("cast")));
-                        m.setPosterUrl(doc.getString("posterUrl"));
-                        movie.add(m);
-                    }
-                    applyMovieFilters();
-                })
-                .addOnFailureListener(e ->
-                        Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show()
-                );
+                    serverLoaded = true;
+                    showMovies(snapshot);
+                });
+    }
+
+    private void showMovies(QuerySnapshot snapshot) {
+        movie.clear();
+        for (DocumentSnapshot doc : snapshot) {
+            Movie m = new Movie();
+            m.setId(doc.getId());
+            m.setTitle(doc.getString("title"));
+            m.setContentRating(doc.getString("contentRating"));
+            m.setGenre(joinList(doc.get("genre")));
+            m.setRuntime(doc.getString("runtime"));
+            m.setSynopsis(doc.getString("synopsis"));
+            m.setDirector(joinList(doc.get("director")));
+            m.setCast(joinList(doc.get("cast")));
+            m.setPosterUrl(doc.getString("posterUrl"));
+            movie.add(m);
+        }
+        applyMovieFilters();
     }
 
     private String joinList(Object value) {

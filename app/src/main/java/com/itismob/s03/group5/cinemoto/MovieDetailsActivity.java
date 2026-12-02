@@ -34,9 +34,13 @@ import com.google.android.material.checkbox.MaterialCheckBox;
 import com.bumptech.glide.Glide;
 
 import com.google.firebase.Timestamp;
+import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.QuerySnapshot;
+import com.google.firebase.firestore.Source;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -151,7 +155,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
             movieReviewAdapter = new MovieReviewAdapter(movieReviews);
             rvReviews.setAdapter(movieReviewAdapter);
 
-            listenForMovieReviews(movie);
+            loadReviews(movie);
             loadScreeningsAndCinemasFromFirestore(movie);
         } else {
             Toast.makeText(this, "Movie data not found.", Toast.LENGTH_SHORT).show();
@@ -160,84 +164,138 @@ public class MovieDetailsActivity extends AppCompatActivity {
 
     private void loadScreeningsAndCinemasFromFirestore(Movie movie) {
         if (movie == null) return;
-
-        FirebaseFirestore db = FirebaseFirestore.getInstance();
-        String movieId = movie.getId() != null ? movie.getId() : "";
-        String movieTitle = movie.getTitle() != null ? movie.getTitle() : "";
-
-        // Query Firestore "screenings" collection
-        db.collection("screenings")
-                .whereEqualTo("title", movieTitle) //change to id field once firestore is ok
-                .get()
-                .addOnSuccessListener(snapshot -> {
-                    firestoreScreenings.clear();
-
-                    for (DocumentSnapshot doc : snapshot) {
-                        firestoreScreenings.add(doc);
-                    }
-
-                    // Query Firestore "cinemas" collection
-                    db.collection("cinemas").get()
-                            .addOnSuccessListener(cinemaSnap -> {
-                                cinemaDocsMap.clear();
-                                for (DocumentSnapshot cDoc : cinemaSnap) {
-                                    cinemaDocsMap.put(cDoc.getId(), cDoc);
-                                    String cName = cDoc.getString("name");
-                                    if (cName != null) {
-                                        cinemaDocsMap.put(cName, cDoc);
-                                    }
-                                }
-                                checkCinemaSelectionAndRender();
-                            })
-                            .addOnFailureListener(e -> checkCinemaSelectionAndRender());
-                })
-                .addOnFailureListener(e -> checkCinemaSelectionAndRender());
+        SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
+        if (!prefs.getBoolean("is_cinema_selected", false)) return;
+//        loadCinemas(); //Delete if nag lload naman mga cinema w/o it
+        loadScreenings(movie);
     }
 
-    private void listenForMovieReviews(Movie movie) {
-        reviewsListener = FirebaseFirestore.getInstance()
-                .collection("movie_reviews")
+    private void loadScreenings(Movie movie) {
+        SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
+        Query query = FirebaseFirestore.getInstance().collection("screenings")
+                .whereEqualTo("title", movie.getTitle());   // change to movie id once ready
+
+        String key = "screenings_fetch_" + movie.getId();
+        boolean isStale = System.currentTimeMillis() - prefs.getLong(key, 0) > 60 * 60 * 1000; // 1 hour
+
+        query.get(Source.CACHE)
+                .addOnSuccessListener(snapshot -> {
+                    if (!snapshot.isEmpty()) showScreenings(snapshot);
+                    if (isStale) fetchScreeningsFromServer(query, prefs, key);
+                })
+                .addOnFailureListener(e -> fetchScreeningsFromServer(query, prefs, key));
+    }
+
+    private void fetchScreeningsFromServer(Query query, SharedPreferences prefs, String key) {
+        query.get(Source.SERVER).addOnSuccessListener(snapshot -> {
+            prefs.edit().putLong(key, System.currentTimeMillis()).apply();
+            showScreenings(snapshot);
+        });
+    }
+
+    private void showScreenings(QuerySnapshot snapshot) {
+        firestoreScreenings.clear();
+        for (DocumentSnapshot doc : snapshot) {
+            firestoreScreenings.add(doc);
+        }
+        checkCinemaSelectionAndRender();
+    }
+
+    private void loadCinemas() {
+        SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
+        CollectionReference ref = FirebaseFirestore.getInstance().collection("cinemas");
+
+        boolean isStale = System.currentTimeMillis() - prefs.getLong("cinemas_last_fetch", 0) > 24 * 60 * 60 * 1000; // 1 day
+
+        ref.get(Source.CACHE)
+                .addOnSuccessListener(snapshot -> {
+                    if (!snapshot.isEmpty()) showCinemas(snapshot);
+                    if (isStale) fetchCinemasFromServer(ref, prefs);
+                })
+                .addOnFailureListener(e -> fetchCinemasFromServer(ref, prefs));
+    }
+
+    private void fetchCinemasFromServer(CollectionReference ref, SharedPreferences prefs) {
+        ref.get(Source.SERVER).addOnSuccessListener(snapshot -> {
+            prefs.edit().putLong("cinemas_last_fetch", System.currentTimeMillis()).apply();
+            showCinemas(snapshot);
+        });
+    }
+
+    private void showCinemas(QuerySnapshot snapshot) {
+        cinemaDocsMap.clear();
+        for (DocumentSnapshot cDoc : snapshot) {
+            cinemaDocsMap.put(cDoc.getId(), cDoc);
+            String cName = cDoc.getString("name");
+            if (cName != null) {
+                cinemaDocsMap.put(cName, cDoc);
+            }
+        }
+        checkCinemaSelectionAndRender();
+    }
+
+    private void loadReviews(Movie movie) {
+        SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
+        Query query = FirebaseFirestore.getInstance().collection("movie_reviews")
                 .whereEqualTo("movieTitle", movie.getTitle())
-                .addSnapshotListener((snapshots, error) -> {
-                    if (error != null || snapshots == null) return;
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .limit(10);
 
-                    List<DocumentSnapshot> docs = new ArrayList<>(snapshots.getDocuments());
-                    Collections.sort(docs, (a, b) -> {
-                        Timestamp t1 = a.getTimestamp("createdAt");
-                        Timestamp t2 = b.getTimestamp("createdAt");
-                        long m1 = t1 != null ? t1.toDate().getTime() : 0L;
-                        long m2 = t2 != null ? t2.toDate().getTime() : 0L;
-                        return Long.compare(m2, m1);
-                    });
+        String key = "reviews_fetch_" + movie.getId();
+        boolean isStale = System.currentTimeMillis() - prefs.getLong(key, 0) > 10 * 60 * 1000; // 10 minutes
 
-                    movieReviews.clear();
-                    SimpleDateFormat sdf = new SimpleDateFormat("'Reviewed on' dd MMM yyyy", Locale.ENGLISH);
+        query.get(Source.CACHE)
+                .addOnSuccessListener(snapshot -> {
+                    if (!snapshot.isEmpty() || !isStale) showReviews(movie, snapshot);
+                    if (isStale) fetchReviewsFromServer(movie, query, prefs, key);
+                })
+                .addOnFailureListener(e -> fetchReviewsFromServer(movie, query, prefs, key));
+    }
 
-                    for (DocumentSnapshot doc : docs) {
-                        String comment = doc.getString("comment");
-                        Long ratingLong = doc.getLong("rating");
-                        int stars = ratingLong != null ? ratingLong.intValue() : 5;
-                        Timestamp ts = doc.getTimestamp("createdAt");
-                        String dateStr = ts != null ? sdf.format(ts.toDate()) : "Reviewed recently";
+    private void fetchReviewsFromServer(Movie movie, Query query, SharedPreferences prefs, String key) {
+        query.get(Source.SERVER).addOnSuccessListener(snapshot -> {
+            prefs.edit().putLong(key, System.currentTimeMillis()).apply();
+            showReviews(movie, snapshot);
+        });
+    }
 
-                        MovieReview review = new MovieReview(movie, comment != null ? comment : "", stars, dateStr);
-                        review.setPhotoBase64(doc.getString("photoBase64"));
-                        review.setUserName(doc.getString("userName"));
-                        movieReviews.add(review);
-                    }
+    private void showReviews(Movie movie, QuerySnapshot snapshots) {
+        List<DocumentSnapshot> docs = new ArrayList<>(snapshots.getDocuments());
+        Collections.sort(docs, (a, b) -> {
+            Timestamp t1 = a.getTimestamp("createdAt");
+            Timestamp t2 = b.getTimestamp("createdAt");
+            long m1 = t1 != null ? t1.toDate().getTime() : 0L;
+            long m2 = t2 != null ? t2.toDate().getTime() : 0L;
+            return Long.compare(m2, m1);
+        });
 
-                    if (movieReviewAdapter != null) {
-                        movieReviewAdapter.notifyDataSetChanged();
-                    }
+        movieReviews.clear();
+        SimpleDateFormat sdf = new SimpleDateFormat("'Reviewed on' dd MMM yyyy", Locale.ENGLISH);
 
-                    if (movieReviews.isEmpty()) {
-                        tvNoReviews.setVisibility(View.VISIBLE);
-                        rvReviews.setVisibility(View.GONE);
-                    } else {
-                        tvNoReviews.setVisibility(View.GONE);
-                        rvReviews.setVisibility(View.VISIBLE);
-                    }
-                });
+        for (DocumentSnapshot doc : docs) {
+            String comment = doc.getString("comment");
+            Long ratingLong = doc.getLong("rating");
+            int stars = ratingLong != null ? ratingLong.intValue() : 5;
+            Timestamp ts = doc.getTimestamp("createdAt");
+            String dateStr = ts != null ? sdf.format(ts.toDate()) : "Reviewed recently";
+
+            MovieReview review = new MovieReview(movie, comment != null ? comment : "", stars, dateStr);
+            review.setPhotoBase64(doc.getString("photoBase64"));
+            review.setUserName(doc.getString("userName"));
+            movieReviews.add(review);
+        }
+
+        if (movieReviewAdapter != null) {
+            movieReviewAdapter.notifyDataSetChanged();
+        }
+
+        if (movieReviews.isEmpty()) {
+            tvNoReviews.setVisibility(View.VISIBLE);
+            rvReviews.setVisibility(View.GONE);
+        } else {
+            tvNoReviews.setVisibility(View.GONE);
+            rvReviews.setVisibility(View.VISIBLE);
+        }
     }
 
     private void showCinemaFilterDialog() {
@@ -512,6 +570,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
                         .putString("filter_end_time", btnEndTime != null ? btnEndTime.getText().toString() : "End Time")
                         .apply();
 
+                loadScreeningsAndCinemasFromFirestore(currentMovie);
                 checkCinemaSelectionAndRender();
                 Toast.makeText(this, "Cinema filters applied!", Toast.LENGTH_SHORT).show();
                 dialog.dismiss();

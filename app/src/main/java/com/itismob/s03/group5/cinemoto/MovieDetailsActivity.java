@@ -10,6 +10,7 @@ import android.graphics.Color;
 import android.location.Location;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -87,6 +88,10 @@ public class MovieDetailsActivity extends AppCompatActivity {
     // Firestore Screenings and Cinema documents cache
     private final List<DocumentSnapshot> firestoreScreenings = new ArrayList<>();
     private final Map<String, DocumentSnapshot> cinemaDocsMap = new HashMap<>();
+
+    private static final long SCREENINGS_TTL_MS = 15 * 60 * 1000L;
+    private static final long CINEMAS_TTL_MS = 24 * 60 * 60 * 1000L;
+    private static final long REVIEWS_TTL_MS = 10 * 60 * 1000L;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -166,31 +171,33 @@ public class MovieDetailsActivity extends AppCompatActivity {
         if (movie == null) return;
         SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
         if (!prefs.getBoolean("is_cinema_selected", false)) return;
-//        loadCinemas(); //Delete if nag lload naman mga cinema w/o it
+        loadCinemas();
         loadScreenings(movie);
     }
 
     private void loadScreenings(Movie movie) {
+        if (movie == null) return;
+
         SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
-        Query query = FirebaseFirestore.getInstance().collection("screenings")
-                .whereEqualTo("title", movie.getTitle());   // change to movie id once ready
+        Query query = FirebaseFirestore.getInstance()
+                .collection("screenings")
+                .whereEqualTo("movie", movie.getId());
 
-        String key = "screenings_fetch_" + movie.getId();
-        boolean isStale = System.currentTimeMillis() - prefs.getLong(key, 0) > 60 * 60 * 1000; // 1 hour
+        String fetchedKey = "screenings_fetched_" + movie.getId();
+        boolean hasFetched = prefs.getBoolean(fetchedKey, false);
 
-        query.get(Source.CACHE)
-                .addOnSuccessListener(snapshot -> {
-                    if (!snapshot.isEmpty()) showScreenings(snapshot);
-                    if (isStale) fetchScreeningsFromServer(query, prefs, key);
-                })
-                .addOnFailureListener(e -> fetchScreeningsFromServer(query, prefs, key));
-    }
-
-    private void fetchScreeningsFromServer(Query query, SharedPreferences prefs, String key) {
-        query.get(Source.SERVER).addOnSuccessListener(snapshot -> {
-            prefs.edit().putLong(key, System.currentTimeMillis()).apply();
-            showScreenings(snapshot);
-        });
+        if (hasFetched) {
+            query.get(Source.CACHE)
+                    .addOnSuccessListener(this::showScreenings)
+                    .addOnFailureListener(e -> Log.e("Screenings", "Cache load failed", e));
+        } else {
+            query.get(Source.SERVER)
+                    .addOnSuccessListener(snapshot -> {
+                        prefs.edit().putBoolean(fetchedKey, true).apply();
+                        showScreenings(snapshot);
+                    })
+                    .addOnFailureListener(e -> Log.e("Screenings", "Server load failed", e));
+        }
     }
 
     private void showScreenings(QuerySnapshot snapshot) {
@@ -199,27 +206,26 @@ public class MovieDetailsActivity extends AppCompatActivity {
             firestoreScreenings.add(doc);
         }
         checkCinemaSelectionAndRender();
+        Log.d("ScreeningsDebug", "movieId=" + (currentMovie != null ? currentMovie.getId() : "null") + ", count=" + snapshot.size());
     }
 
     private void loadCinemas() {
         SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
         CollectionReference ref = FirebaseFirestore.getInstance().collection("cinemas");
+        boolean hasFetched = prefs.getBoolean("cinemas_fetched", false);
 
-        boolean isStale = System.currentTimeMillis() - prefs.getLong("cinemas_last_fetch", 0) > 24 * 60 * 60 * 1000; // 1 day
-
-        ref.get(Source.CACHE)
-                .addOnSuccessListener(snapshot -> {
-                    if (!snapshot.isEmpty()) showCinemas(snapshot);
-                    if (isStale) fetchCinemasFromServer(ref, prefs);
-                })
-                .addOnFailureListener(e -> fetchCinemasFromServer(ref, prefs));
-    }
-
-    private void fetchCinemasFromServer(CollectionReference ref, SharedPreferences prefs) {
-        ref.get(Source.SERVER).addOnSuccessListener(snapshot -> {
-            prefs.edit().putLong("cinemas_last_fetch", System.currentTimeMillis()).apply();
-            showCinemas(snapshot);
-        });
+        if (hasFetched) {
+            ref.get(Source.CACHE)
+                    .addOnSuccessListener(this::showCinemas)
+                    .addOnFailureListener(e -> Log.e("Cinemas", "Cache load failed", e));
+        } else {
+            ref.get(Source.SERVER)
+                    .addOnSuccessListener(snapshot -> {
+                        prefs.edit().putBoolean("cinemas_fetched", true).apply();
+                        showCinemas(snapshot);
+                    })
+                    .addOnFailureListener(e -> Log.e("Cinemas", "Server load failed", e));
+        }
     }
 
     private void showCinemas(QuerySnapshot snapshot) {
@@ -237,7 +243,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
     private void loadReviews(Movie movie) {
         SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
         Query query = FirebaseFirestore.getInstance().collection("movie_reviews")
-                .whereEqualTo("movieTitle", movie.getTitle())
+                .whereEqualTo("movieId", movie.getId())
                 .orderBy("createdAt", Query.Direction.DESCENDING)
                 .limit(10);
 

@@ -9,7 +9,11 @@ import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.location.Location;
 import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.TextUtils;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -43,15 +47,22 @@ import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.Source;
 
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TimeZone;
+import java.util.TreeSet;
 
 public class MovieDetailsActivity extends AppCompatActivity {
 
@@ -64,7 +75,6 @@ public class MovieDetailsActivity extends AppCompatActivity {
     private LinearLayout llDates, llShowtimes;
     private Button btnViewShowtimes;
     private boolean isNotified = false;
-    private int selectedDateIndex = 0;
     private String selectedDateString = "";
     private Movie currentMovie;
     private static final int FINE_PERMISSION_CODE = 1;
@@ -88,10 +98,21 @@ public class MovieDetailsActivity extends AppCompatActivity {
     // Firestore Screenings and Cinema documents cache
     private final List<DocumentSnapshot> firestoreScreenings = new ArrayList<>();
     private final Map<String, DocumentSnapshot> cinemaDocsMap = new HashMap<>();
+    private List<DocumentSnapshot> visibleScreenings = new ArrayList<>();
+    private boolean screeningsLoaded = false;
 
     private static final long SCREENINGS_TTL_MS = 15 * 60 * 1000L;
     private static final long CINEMAS_TTL_MS = 24 * 60 * 60 * 1000L;
     private static final long REVIEWS_TTL_MS = 10 * 60 * 1000L;
+
+    private static final TimeZone PH_TZ = TimeZone.getTimeZone("Asia/Manila");
+    private static final boolean HIDE_PAST_SCREENINGS = true;
+    private static final int MAX_CINEMAS_SHOWN = 0; // 0 = show every cinema
+    private static final List<String> AYALA_IDS = Arrays.asList(
+            "ayala_malls_feliz", "ayala_malls_manila_bay", "ayala_malls_nuvali",
+            "ayala_malls_vermosa", "ayala_malls_vertis_north", "bonifacio_high_street",
+            "fairview_terraces", "glorietta", "greenbelt", "harbor_point_mall",
+            "market_market", "marquee_mall", "trinoma", "up_town_center");
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -205,8 +226,12 @@ public class MovieDetailsActivity extends AppCompatActivity {
         for (DocumentSnapshot doc : snapshot) {
             firestoreScreenings.add(doc);
         }
+        screeningsLoaded = true;
         checkCinemaSelectionAndRender();
-        Log.d("ScreeningsDebug", "movieId=" + (currentMovie != null ? currentMovie.getId() : "null") + ", count=" + snapshot.size());
+        TreeSet<String> cinemaIds = new TreeSet<>();
+        for (DocumentSnapshot doc : firestoreScreenings) cinemaIds.add(getCinemaId(doc));
+        Log.d("ScreeningsDebug", "movieId=" + (currentMovie != null ? currentMovie.getId() : "null")
+                + ", count=" + snapshot.size() + ", cinemas=" + cinemaIds);
     }
 
     private void loadCinemas() {
@@ -232,10 +257,6 @@ public class MovieDetailsActivity extends AppCompatActivity {
         cinemaDocsMap.clear();
         for (DocumentSnapshot cDoc : snapshot) {
             cinemaDocsMap.put(cDoc.getId(), cDoc);
-            String cName = cDoc.getString("name");
-            if (cName != null) {
-                cinemaDocsMap.put(cName, cDoc);
-            }
         }
         checkCinemaSelectionAndRender();
     }
@@ -599,10 +620,15 @@ public class MovieDetailsActivity extends AppCompatActivity {
         if (isCinemaSelected) {
             displayShowtimesData();
         } else {
-            tvShowtimesEmpty.setVisibility(View.VISIBLE);
-            llDates.setVisibility(View.GONE);
-            llShowtimes.setVisibility(View.GONE);
+            showMessage("Choose your cinemas to see showtimes.");
         }
+    }
+
+    private void showMessage(String message) {
+        tvShowtimesEmpty.setText(message);
+        tvShowtimesEmpty.setVisibility(View.VISIBLE);
+        llDates.setVisibility(View.GONE);
+        llShowtimes.setVisibility(View.GONE);
     }
 
     private String parseExperience(Object obj) {
@@ -622,226 +648,87 @@ public class MovieDetailsActivity extends AppCompatActivity {
         return "";
     }
 
-    private void displayShowtimesData() {
-        tvShowtimesEmpty.setVisibility(View.GONE);
-        llDates.setVisibility(View.VISIBLE);
-        llShowtimes.setVisibility(View.VISIBLE);
-
-        llDates.removeAllViews();
-        LayoutInflater inflater = LayoutInflater.from(this);
-
-        if (!firestoreScreenings.isEmpty()) {
-            // Render available dates from Firestore "screenings"
-            List<String> uniqueDates = new ArrayList<>();
-            for (DocumentSnapshot doc : firestoreScreenings) {
-                String dStr = doc.getString("date");
-                if (dStr != null && !dStr.isEmpty() && !uniqueDates.contains(dStr)) {
-                    uniqueDates.add(dStr);
-                }
-            }
-
-            if (selectedDateString.isEmpty() && !uniqueDates.isEmpty()) {
-                selectedDateString = uniqueDates.get(0);
-            }
-
-            for (int i = 0; i < uniqueDates.size(); i++) {
-                final String dateStr = uniqueDates.get(i);
-                View dateChip = inflater.inflate(R.layout.item_date_chip, llDates, false);
-                TextView tvDayName = dateChip.findViewById(R.id.tvDayName);
-                TextView tvDayNumber = dateChip.findViewById(R.id.tvDayNumber);
-                TextView tvMonth = dateChip.findViewById(R.id.tvMonth);
-
-                String[] parts = dateStr.split(" ");
-                if (parts.length >= 3) {
-                    tvDayName.setText(parts[0]);
-                    tvDayNumber.setText(parts[1]);
-                    tvMonth.setText(parts[2]);
-                } else {
-                    tvDayName.setText(dateStr);
-                    tvDayNumber.setText("");
-                    tvMonth.setText("");
-                }
-
-                dateChip.setSelected(dateStr.equals(selectedDateString));
-
-                dateChip.setOnClickListener(v -> {
-                    selectedDateString = dateStr;
-                    for (int j = 0; j < llDates.getChildCount(); j++) {
-                        llDates.getChildAt(j).setSelected(false);
-                    }
-                    v.setSelected(true);
-                    Toast.makeText(this, "Selected date: " + dateStr, Toast.LENGTH_SHORT).show();
-                    renderFirestoreShowtimesForDate(dateStr);
-                });
-
-                llDates.addView(dateChip);
-            }
-
-            renderFirestoreShowtimesForDate(selectedDateString);
-        } else {
-            // Fallback to DataGenerator if no screenings in Firestore
-            String[][] dates = DataGenerator.generateDateData();
-
-            for (int i = 0; i < dates.length; i++) {
-                final int index = i;
-                View dateChip = inflater.inflate(R.layout.item_date_chip, llDates, false);
-                TextView tvDayName = dateChip.findViewById(R.id.tvDayName);
-                TextView tvDayNumber = dateChip.findViewById(R.id.tvDayNumber);
-                TextView tvMonth = dateChip.findViewById(R.id.tvMonth);
-
-                tvDayName.setText(dates[i][0]);
-                tvDayNumber.setText(dates[i][1]);
-                tvMonth.setText(dates[i][2]);
-
-                dateChip.setSelected(index == selectedDateIndex);
-
-                dateChip.setOnClickListener(v -> {
-                    selectedDateIndex = index;
-                    for (int j = 0; j < llDates.getChildCount(); j++) {
-                        llDates.getChildAt(j).setSelected(j == selectedDateIndex);
-                    }
-                    String dateLabel = dates[index][0];
-                    if (!dates[index][1].isEmpty()) {
-                        dateLabel += " " + dates[index][1] + " " + dates[index][2];
-                    }
-                    Toast.makeText(this, "Selected date: " + dateLabel, Toast.LENGTH_SHORT).show();
-                    renderShowtimesForDate(selectedDateIndex);
-                });
-
-                llDates.addView(dateChip);
-            }
-
-            renderShowtimesForDate(selectedDateIndex);
-        }
+    private SimpleDateFormat phFormat(String pattern) {
+        SimpleDateFormat format = new SimpleDateFormat(pattern, Locale.ENGLISH);
+        format.setTimeZone(PH_TZ);
+        return format;
     }
 
-    private void renderFirestoreShowtimesForDate(String targetDate) {
-        llShowtimes.removeAllViews();
-        LayoutInflater inflater = LayoutInflater.from(this);
+    private long getStartMillis(DocumentSnapshot doc) {
+        Object raw = doc.get("startTime");
+        if (raw == null) raw = doc.get("starttime");
 
-        // Group screenings by cinema
-        Map<String, List<DocumentSnapshot>> cinemaScreeningsMap = new LinkedHashMap<>();
-        for (DocumentSnapshot doc : firestoreScreenings) {
-            String d = doc.getString("date");
-            if (d != null && d.equalsIgnoreCase(targetDate)) {
-                String cRef = doc.getString("cinema");
-                if (cRef == null || cRef.isEmpty()) cRef = "Cinema";
+        if (raw instanceof Timestamp) return ((Timestamp) raw).toDate().getTime();
+        if (raw instanceof Number) return ((Number) raw).longValue();
 
-                List<DocumentSnapshot> list = cinemaScreeningsMap.computeIfAbsent(cRef, k -> new ArrayList<>());
-                list.add(doc);
+        Object rawDate = doc.get("date");
+        if (raw instanceof String && rawDate instanceof String) {
+            String[] patterns = {"yyyy-MM-dd h:mm a", "yyyy-MM-dd HH:mm"};
+            for (String pattern : patterns) {
+                try {
+                    return phFormat(pattern).parse(rawDate + " " + raw).getTime();
+                } catch (ParseException ignored) { }
             }
         }
-
-        // Limit the list of cinemas to at most 10 cinemas
-        List<String> cinemaKeys = new ArrayList<>(cinemaScreeningsMap.keySet());
-        if (cinemaKeys.size() > 10) {
-            cinemaKeys = cinemaKeys.subList(0, 10);
-        }
-
-        if (cinemaKeys.isEmpty()) {
-            tvShowtimesEmpty.setVisibility(View.VISIBLE);
-            tvShowtimesEmpty.setText("No screenings found for this date.");
-            llShowtimes.setVisibility(View.GONE);
-            return;
-        } else {
-            tvShowtimesEmpty.setVisibility(View.GONE);
-            llShowtimes.setVisibility(View.VISIBLE);
-        }
-
-        for (String cKey : cinemaKeys) {
-            List<DocumentSnapshot> sList = cinemaScreeningsMap.get(cKey);
-            if (sList == null || sList.isEmpty()) continue;
-
-            View cinemaView = inflater.inflate(R.layout.item_cinema_showtime, llShowtimes, false);
-            TextView tvCinemaName = cinemaView.findViewById(R.id.tvCinemaName);
-            TextView tvDistance = cinemaView.findViewById(R.id.tvDistance);
-            TextView tvExperience = cinemaView.findViewById(R.id.tvExperience);
-            LinearLayout llSlots = cinemaView.findViewById(R.id.llSlots);
-
-            // Fetch cinema name and experience safely whether String or List
-            String cinemaName = cKey;
-            String experience = parseExperience(sList.get(0).get("experience"));
-            if (cinemaDocsMap.containsKey(cKey)) {
-                DocumentSnapshot cDoc = cinemaDocsMap.get(cKey);
-                if (cDoc != null) {
-                    if (cDoc.getString("name") != null) cinemaName = cDoc.getString("name");
-                    if (TextUtils.isEmpty(experience)) {
-                        experience = parseExperience(cDoc.get("experience"));
-                    }
-                }
-            }
-
-            tvCinemaName.setText(cinemaName);
-            if (!TextUtils.isEmpty(experience)) {
-                tvExperience.setText(experience);
-            } else {
-                tvExperience.setVisibility(View.GONE);
-            }
-
-            if (currentLocation != null) {
-                tvDistance.setText("Nearby");
-            } else {
-                tvDistance.setVisibility(View.GONE);
-            }
-
-            Cinema dummyCinema = new Cinema(cinemaName, !TextUtils.isEmpty(experience) ? experience : "Regular", "", "", new String[]{});
-
-            for (DocumentSnapshot doc : sList) {
-                String starttime = doc.getString("starttime");
-                if (starttime == null || starttime.isEmpty()) continue;
-
-                Boolean isSoldOutObj = doc.getBoolean("isSoldOut");
-                boolean isSoldOut = Boolean.TRUE.equals(isSoldOutObj) || "true".equalsIgnoreCase(String.valueOf(doc.get("isSoldOut")));
-
-                View slotView = inflater.inflate(R.layout.item_showtime_slot, llSlots, false);
-                TextView tvTime = slotView.findViewById(R.id.tvTime);
-                ImageView ivPopcorn = slotView.findViewById(R.id.ivPopcorn);
-
-                String displayTime = starttime;
-                if (isSoldOut) {
-                    displayTime = starttime + " (Sold Out)";
-                    tvTime.setTextColor(Color.parseColor("#888888"));
-                } else {
-                    tvTime.setTextColor(Color.BLACK);
-                }
-                tvTime.setText(displayTime);
-
-                Calendar screeningDate = Calendar.getInstance();
-                Screening tempScreening = Screening.fromTimeLabel(currentMovie, dummyCinema, screeningDate, starttime);
-                if (tempScreening == null) {
-                    tempScreening = new Screening(currentMovie, dummyCinema, System.currentTimeMillis() + 86400000L);
-                }
-                final Screening screening = tempScreening;
-
-                if (ReminderManager.getInstance().hasReminder(screening)) {
-                    ivPopcorn.setImageResource(R.drawable.ic_popcorn_selected);
-                } else {
-                    ivPopcorn.setImageResource(R.drawable.ic_popcorn_unselected);
-                }
-
-                ivPopcorn.setOnClickListener(v -> {
-                    if (ReminderManager.getInstance().hasReminder(screening)) {
-                        ReminderManager.getInstance().removeReminder(screening);
-                        ivPopcorn.setImageResource(R.drawable.ic_popcorn_unselected);
-                        Toast.makeText(this, "Reminder removed for " + starttime, Toast.LENGTH_SHORT).show();
-                    } else {
-                        ReminderDialogs.showConfirmation(this, screening, () -> {
-                            ivPopcorn.setImageResource(R.drawable.ic_popcorn_selected);
-                        });
-                    }
-                });
-
-                llSlots.addView(slotView);
-            }
-
-            llShowtimes.addView(cinemaView);
-        }
+        return -1L;
     }
 
-    private void renderShowtimesForDate(int dateIndex) {
-        llShowtimes.removeAllViews();
-        LayoutInflater inflater = LayoutInflater.from(this);
+    private String getDateKey(DocumentSnapshot doc) {
+        Object raw = doc.get("date");
+        if (raw instanceof String && !((String) raw).isEmpty()) return (String) raw;
+        long millis = getStartMillis(doc);
+        return millis < 0 ? "" : phFormat("yyyy-MM-dd").format(new Date(millis));
+    }
 
+    private String getCinemaId(DocumentSnapshot doc) {
+        Object cinema = doc.get("cinema");
+        return cinema != null ? String.valueOf(cinema) : "";
+    }
+
+    private String getCinemaName(String cinemaId) {
+        DocumentSnapshot cDoc = cinemaDocsMap.get(cinemaId);
+        if (cDoc != null && cDoc.get("name") != null) return String.valueOf(cDoc.get("name"));
+        return cinemaId;
+    }
+
+    private String getCompany(String cinemaId) {
+        DocumentSnapshot cDoc = cinemaDocsMap.get(cinemaId);
+        if (cDoc != null && cDoc.get("company") != null) return String.valueOf(cDoc.get("company"));
+
+        String name = getCinemaName(cinemaId);
+        String id = cinemaId.toLowerCase(Locale.ENGLISH);
+        if (name.startsWith("SM")) return "SM";
+        if (id.startsWith("ayala") || AYALA_IDS.contains(id) || name.contains("Ayala")) return "Ayala";
+        if (id.contains("robinsons") || name.contains("Robinsons")) return "Robinsons";
+        if (id.contains("shang") || name.contains("Shang")) return "Shang";
+        return "";
+    }
+
+    private String getExperience(DocumentSnapshot doc) {
+        String experience = parseExperience(doc.get("experience"));
+        if (TextUtils.isEmpty(experience)) {
+            DocumentSnapshot cDoc = cinemaDocsMap.get(getCinemaId(doc));
+            if (cDoc != null) experience = parseExperience(cDoc.get("experience"));
+        }
+        return experience;
+    }
+
+    private Double getDistanceKm(String cinemaId) {
+        if (currentLocation == null) return null;
+        DocumentSnapshot cDoc = cinemaDocsMap.get(cinemaId);
+        if (cDoc == null) return null;
+
+        Object lat = cDoc.get("latitude");
+        Object lng = cDoc.get("longitude");
+        if (!(lat instanceof Number) || !(lng instanceof Number)) return null;
+
+        float[] out = new float[1];
+        Location.distanceBetween(currentLocation.getLatitude(), currentLocation.getLongitude(),
+                ((Number) lat).doubleValue(), ((Number) lng).doubleValue(), out);
+        return (double) (out[0] / 1000f);
+    }
+
+    private List<DocumentSnapshot> getVisibleScreenings() {
         SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
         boolean filterImax = prefs.getBoolean("filter_imax", false);
         boolean filterAGiant = prefs.getBoolean("filter_agiant", false);
@@ -857,135 +744,268 @@ public class MovieDetailsActivity extends AppCompatActivity {
 
         boolean anyExperienceChecked = filterImax || filterAGiant || filter4dx || filterScreenX || filterRegular || filter3d;
         boolean anyCompanyChecked = filterSM || filterAyala || filterRobinsons || filterShang;
-
         int maxKm = prefs.getInt("filter_max_km", 5);
+        long now = System.currentTimeMillis();
 
-        ArrayList<Cinema> rawCinemaList = DataGenerator.generateCinemaData(dateIndex);
-        ArrayList<Cinema> cinemaList = new ArrayList<>();
-        Cinema nearestCinema = null;
+        List<DocumentSnapshot> result = new ArrayList<>();
+        HashSet<String> seen = new HashSet<>();
+        int noTime = 0, past = 0, duplicates = 0;
+        for (DocumentSnapshot doc : firestoreScreenings) {
+            long startMillis = getStartMillis(doc);
+            if (startMillis < 0) { noTime++; continue; }
+            if (HIDE_PAST_SCREENINGS && startMillis < now) { past++; continue; }
 
-        for (Cinema cinema : rawCinemaList) {
+            String cinemaId = getCinemaId(doc);
+
+            String seenKey = getCinemaName(cinemaId).toLowerCase(Locale.ENGLISH) + "|" + startMillis + "|" + getExperience(doc);
+            if (!seen.add(seenKey)) { duplicates++; continue; }
+
             if (anyExperienceChecked) {
-                boolean experienceMatch = false;
-                String exp = cinema.getExperience() != null ? cinema.getExperience() : "";
-                if (filterImax && (exp.contains("IMAX") || exp.contains("A-Max"))) experienceMatch = true;
-                if (filterAGiant && exp.contains("A-Giant")) experienceMatch = true;
-                if (filter4dx && exp.contains("4DX")) experienceMatch = true;
-                if (filterScreenX && exp.contains("ScreenX")) experienceMatch = true;
-                if (filterRegular && exp.contains("Regular")) experienceMatch = true;
-                if (filter3d && exp.contains("3D")) experienceMatch = true;
-
-                if (!experienceMatch) {
-                    continue;
-                }
+                String exp = getExperience(doc);
+                if (exp.isEmpty()) exp = "Regular";
+                boolean match = (filterImax && (exp.contains("IMAX") || exp.contains("A-Max")))
+                        || (filterAGiant && exp.contains("A-Giant"))
+                        || (filter4dx && exp.contains("4DX"))
+                        || (filterScreenX && exp.contains("ScreenX"))
+                        || (filterRegular && (exp.contains("Regular") || exp.equals("2D")))
+                        || (filter3d && exp.contains("3D"));
+                if (!match) continue;
             }
 
             if (anyCompanyChecked) {
-                boolean companyMatch = false;
-                String name = cinema.getName() != null ? cinema.getName() : "";
-                if (filterSM && name.contains("SM")) companyMatch = true;
-                if (filterAyala && name.contains("Ayala")) companyMatch = true;
-                if (filterRobinsons && name.contains("Robinsons")) companyMatch = true;
-                if (filterShang && name.contains("Shang")) companyMatch = true;
-
-                if (!companyMatch) {
-                    continue;
-                }
+                String company = getCompany(cinemaId);
+                boolean match = (filterSM && company.equals("SM"))
+                        || (filterAyala && company.equals("Ayala"))
+                        || (filterRobinsons && company.equals("Robinsons"))
+                        || (filterShang && company.equals("Shang"));
+                if (!match) continue;
             }
 
             if (currentLocation != null) {
-                float[] out = new float[1];
-                Location.distanceBetween(currentLocation.getLatitude(), currentLocation.getLongitude(),
-                        cinema.getLatitude(), cinema.getLongitude(), out);
-                float distance = out[0] / 1000f;
-                cinema.setDistanceKm(distance);
-
-                if (distance > maxKm) {
-                    continue;
-                }
-
-                if (nearestCinema == null || distance < nearestCinema.getDistanceKm()) {
-                    nearestCinema = cinema;
-                }
+                Double distance = getDistanceKm(cinemaId);
+                if (distance == null || distance > maxKm) continue;
             }
 
-            cinemaList.add(cinema);
+            result.add(doc);
         }
+        Log.d("ShowtimesDebug", "total=" + firestoreScreenings.size() + ", noTime=" + noTime
+                + ", past=" + past + ", duplicates=" + duplicates
+                + ", filteredOut=" + (firestoreScreenings.size() - noTime - past - duplicates - result.size())
+                + ", shown=" + result.size());
+        return result;
+    }
 
-        // Enforce maximum 10 cinemas limit
-        if (cinemaList.size() > 10) {
-            cinemaList = new ArrayList<>(cinemaList.subList(0, 10));
-        }
-
-        if (cinemaList.isEmpty()) {
-            tvShowtimesEmpty.setVisibility(View.VISIBLE);
-            tvShowtimesEmpty.setText("No cinemas match the selected filters.");
-            llShowtimes.setVisibility(View.GONE);
+    private void displayShowtimesData() {
+        if (!screeningsLoaded) {
+            showMessage("Loading showtimes...");
             return;
-        } else {
-            tvShowtimesEmpty.setVisibility(View.GONE);
-            llShowtimes.setVisibility(View.VISIBLE);
         }
 
-        for (Cinema cinema : cinemaList) {
+        visibleScreenings = getVisibleScreenings();
+        if (visibleScreenings.isEmpty()) {
+            showMessage(firestoreScreenings.isEmpty()
+                    ? "No screenings available for this movie."
+                    : "No screenings match the selected filters.");
+            return;
+        }
+
+        TreeSet<String> dates = new TreeSet<>();
+        for (DocumentSnapshot doc : visibleScreenings) {
+            String dateKey = getDateKey(doc);
+            if (!dateKey.isEmpty()) dates.add(dateKey);
+        }
+        if (dates.isEmpty()) {
+            showMessage("No screenings available for this movie.");
+            return;
+        }
+
+        if (!dates.contains(selectedDateString)) {
+            selectedDateString = dates.first();
+        }
+
+        tvShowtimesEmpty.setVisibility(View.GONE);
+        llDates.setVisibility(View.VISIBLE);
+        llShowtimes.setVisibility(View.VISIBLE);
+
+        buildDateChips(new ArrayList<>(dates));
+        renderFirestoreShowtimesForDate(selectedDateString);
+    }
+
+    private void buildDateChips(List<String> dateKeys) {
+        llDates.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(this);
+
+        SimpleDateFormat parser = phFormat("yyyy-MM-dd");
+        SimpleDateFormat dayFormat = phFormat("EEE");
+        SimpleDateFormat numFormat = phFormat("d");
+        SimpleDateFormat monthFormat = phFormat("MMM");
+        String todayKey = parser.format(new Date());
+
+        for (String dateKey : dateKeys) {
+            View dateChip = inflater.inflate(R.layout.item_date_chip, llDates, false);
+            TextView tvDayName = dateChip.findViewById(R.id.tvDayName);
+            TextView tvDayNumber = dateChip.findViewById(R.id.tvDayNumber);
+            TextView tvMonth = dateChip.findViewById(R.id.tvMonth);
+
+            Date date = null;
+            try {
+                date = parser.parse(dateKey);
+            } catch (ParseException ignored) { }
+
+            if (dateKey.equals(todayKey)) {
+                tvDayName.setText("TODAY");
+                tvDayNumber.setText("");
+                tvMonth.setText("");
+            } else if (date != null) {
+                tvDayName.setText(dayFormat.format(date).toUpperCase(Locale.ENGLISH));
+                tvDayNumber.setText(numFormat.format(date));
+                tvMonth.setText(monthFormat.format(date).toUpperCase(Locale.ENGLISH));
+            } else {
+                tvDayName.setText(dateKey);
+                tvDayNumber.setText("");
+                tvMonth.setText("");
+            }
+
+            dateChip.setTag(dateKey);
+            dateChip.setSelected(dateKey.equals(selectedDateString));
+            dateChip.setOnClickListener(v -> {
+                selectedDateString = dateKey;
+                for (int j = 0; j < llDates.getChildCount(); j++) {
+                    View child = llDates.getChildAt(j);
+                    child.setSelected(dateKey.equals(child.getTag()));
+                }
+                renderFirestoreShowtimesForDate(dateKey);
+            });
+
+            llDates.addView(dateChip);
+        }
+    }
+
+    private void renderFirestoreShowtimesForDate(String targetDate) {
+        llShowtimes.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(this);
+        SimpleDateFormat timeFormat = phFormat("h:mm a");
+
+        Map<String, List<DocumentSnapshot>> groups = new LinkedHashMap<>();
+        for (DocumentSnapshot doc : visibleScreenings) {
+            if (!getDateKey(doc).equals(targetDate)) continue;
+            String groupKey = getCinemaName(getCinemaId(doc)).toLowerCase(Locale.ENGLISH);
+            List<DocumentSnapshot> list = groups.get(groupKey);
+            if (list == null) {
+                list = new ArrayList<>();
+                groups.put(groupKey, list);
+            }
+            list.add(doc);
+        }
+
+        List<String> groupKeys = new ArrayList<>(groups.keySet());
+        Collections.sort(groupKeys, (a, b) -> {
+            Double distA = getDistanceKm(getCinemaId(groups.get(a).get(0)));
+            Double distB = getDistanceKm(getCinemaId(groups.get(b).get(0)));
+            int byDistance = Double.compare(distA != null ? distA : Double.MAX_VALUE,
+                    distB != null ? distB : Double.MAX_VALUE);
+            return byDistance != 0 ? byDistance : a.compareTo(b);
+        });
+
+        if (MAX_CINEMAS_SHOWN > 0 && groupKeys.size() > MAX_CINEMAS_SHOWN) {
+            groupKeys = new ArrayList<>(groupKeys.subList(0, MAX_CINEMAS_SHOWN));
+        }
+
+        if (groupKeys.isEmpty()) {
+            showMessage("No screenings found for this date.");
+            return;
+        }
+
+        for (String groupKey : groupKeys) {
+            List<DocumentSnapshot> sList = groups.get(groupKey);
+            if (sList == null || sList.isEmpty()) continue;
+
+            Collections.sort(sList, (a, b) -> Long.compare(getStartMillis(a), getStartMillis(b)));
+
+            String cinemaId = getCinemaId(sList.get(0));
+            String cinemaName = getCinemaName(cinemaId);
+
+            LinkedHashSet<String> experienceTags = new LinkedHashSet<>();
+            HashSet<String> distinctExperiences = new HashSet<>();
+            for (DocumentSnapshot doc : sList) {
+                String slotExperience = getExperience(doc);
+                if (slotExperience.isEmpty()) continue;
+                distinctExperiences.add(slotExperience);
+                for (String tag : slotExperience.split(",")) experienceTags.add(tag.trim());
+            }
+            String experience = TextUtils.join(", ", experienceTags);
+            boolean showSlotExperience = distinctExperiences.size() > 1;
+
             View cinemaView = inflater.inflate(R.layout.item_cinema_showtime, llShowtimes, false);
             TextView tvCinemaName = cinemaView.findViewById(R.id.tvCinemaName);
             TextView tvDistance = cinemaView.findViewById(R.id.tvDistance);
             TextView tvExperience = cinemaView.findViewById(R.id.tvExperience);
             LinearLayout llSlots = cinemaView.findViewById(R.id.llSlots);
 
-            tvCinemaName.setText(cinema.getName());
-            if (cinema.getExperience() != null && !cinema.getExperience().isEmpty()) {
-                tvExperience.setText(cinema.getExperience());
+            tvCinemaName.setText(cinemaName);
+            if (!TextUtils.isEmpty(experience)) {
+                tvExperience.setText(experience);
             } else {
                 tvExperience.setVisibility(View.GONE);
             }
 
-            if (currentLocation != null) {
-                tvDistance.setText(String.format(Locale.getDefault(), "%.1f km away", cinema.getDistanceKm()));
+            Double distance = getDistanceKm(cinemaId);
+            if (distance != null) {
+                tvDistance.setText(String.format(Locale.getDefault(), "%.1f km away", distance));
             } else {
                 tvDistance.setVisibility(View.GONE);
             }
 
-            String[] times = cinema.getShowtimes();
+            Cinema dummyCinema = new Cinema(cinemaName, !TextUtils.isEmpty(experience) ? experience : "Regular", "", "", new String[]{});
 
-            if (times != null) {
-                for (String time : times) {
-                    View slotView = inflater.inflate(R.layout.item_showtime_slot, llSlots, false);
-                    TextView tvTime = slotView.findViewById(R.id.tvTime);
-                    ImageView ivPopcorn = slotView.findViewById(R.id.ivPopcorn);
+            for (DocumentSnapshot doc : sList) {
+                long startMillis = getStartMillis(doc);
+                String time = timeFormat.format(new Date(startMillis));
 
-                    tvTime.setText(time);
+                Object sold = doc.get("isSoldOut");
+                boolean isSoldOut = (sold instanceof Boolean && (Boolean) sold)
+                        || "true".equalsIgnoreCase(String.valueOf(sold));
 
-                    Calendar screeningDate = Calendar.getInstance();
-                    screeningDate.add(Calendar.DAY_OF_YEAR, selectedDateIndex);
-                    Screening tempScreening = Screening.fromTimeLabel(currentMovie, cinema, screeningDate, time);
-                    if (tempScreening == null) {
-                        tempScreening = new Screening(currentMovie, cinema, System.currentTimeMillis() + 86400000L);
-                    }
-                    final Screening screening = tempScreening;
+                View slotView = inflater.inflate(R.layout.item_showtime_slot, llSlots, false);
+                TextView tvTime = slotView.findViewById(R.id.tvTime);
+                ImageView ivPopcorn = slotView.findViewById(R.id.ivPopcorn);
 
-                    if (ReminderManager.getInstance().hasReminder(screening)) {
-                        ivPopcorn.setImageResource(R.drawable.ic_popcorn_selected);
-                    } else {
-                        ivPopcorn.setImageResource(R.drawable.ic_popcorn_unselected);
-                    }
-
-                    ivPopcorn.setOnClickListener(v -> {
-                        if (ReminderManager.getInstance().hasReminder(screening)) {
-                            ReminderManager.getInstance().removeReminder(screening);
-                            ivPopcorn.setImageResource(R.drawable.ic_popcorn_unselected);
-                            Toast.makeText(this, "Reminder removed for " + time, Toast.LENGTH_SHORT).show();
-                        } else {
-                            ReminderDialogs.showConfirmation(this, screening, () -> {
-                                ivPopcorn.setImageResource(R.drawable.ic_popcorn_selected);
-                            });
-                        }
-                    });
-
-                    llSlots.addView(slotView);
+                String label = isSoldOut ? time + " (Sold Out)" : time;
+                String slotExperience = getExperience(doc);
+                tvTime.setTextColor(isSoldOut ? Color.parseColor("#888888") : Color.BLACK);
+                if (showSlotExperience && !slotExperience.isEmpty()) {
+                    SpannableString text = new SpannableString(label + "\n" + slotExperience);
+                    int start = label.length() + 1;
+                    text.setSpan(new RelativeSizeSpan(0.75f), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    text.setSpan(new ForegroundColorSpan(Color.parseColor("#777777")), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    tvTime.setText(text);
+                } else {
+                    tvTime.setText(label);
                 }
+
+                final Screening screening = new Screening(currentMovie, dummyCinema, startMillis);
+
+                if (ReminderManager.getInstance().hasReminder(screening)) {
+                    ivPopcorn.setImageResource(R.drawable.ic_popcorn_selected);
+                } else {
+                    ivPopcorn.setImageResource(R.drawable.ic_popcorn_unselected);
+                }
+
+                ivPopcorn.setOnClickListener(v -> {
+                    if (ReminderManager.getInstance().hasReminder(screening)) {
+                        ReminderManager.getInstance().removeReminder(screening);
+                        ivPopcorn.setImageResource(R.drawable.ic_popcorn_unselected);
+                        Toast.makeText(this, "Reminder removed for " + time, Toast.LENGTH_SHORT).show();
+                    } else {
+                        ReminderDialogs.showConfirmation(this, screening, () -> {
+                            ivPopcorn.setImageResource(R.drawable.ic_popcorn_selected);
+                        });
+                    }
+                });
+
+                llSlots.addView(slotView);
             }
+
             llShowtimes.addView(cinemaView);
         }
     }

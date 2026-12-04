@@ -13,6 +13,7 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageButton;
@@ -348,7 +349,26 @@ public class MovieDetailsActivity extends AppCompatActivity {
         Spinner spCinemasWithin = dialogView.findViewById(R.id.spCinemasWithin);
         if (spCinemasWithin != null) {
             String[] distanceOptions = {"5km", "10km", "15km", "20km"};
-            ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, distanceOptions);
+            ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, distanceOptions) {
+                @NonNull
+                @Override
+                public View getView(int position, View convertView, @NonNull ViewGroup parent) {
+                    View view = super.getView(position, convertView, parent);
+                    view.setBackgroundColor(Color.WHITE);
+                    TextView tv = view.findViewById(android.R.id.text1);
+                    if (tv != null) tv.setTextColor(Color.parseColor("#000000"));
+                    return view;
+                }
+
+                @Override
+                public View getDropDownView(int position, View convertView, @NonNull ViewGroup parent) {
+                    View view = super.getDropDownView(position, convertView, parent);
+                    view.setBackgroundColor(Color.WHITE);
+                    TextView tv = view.findViewById(android.R.id.text1);
+                    if (tv != null) tv.setTextColor(Color.parseColor("#000000"));
+                    return view;
+                }
+            };
             spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
             spCinemasWithin.setAdapter(spinnerAdapter);
         }
@@ -438,7 +458,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
                     filterStartDateCal.set(Calendar.MILLISECOND, 0);
                     hasFilterStartDate = true;
 
-                    String dateStr = String.format(Locale.getDefault(), "%02d/%02d/%d", dayOfMonth, month + 1, year);
+                    String dateStr = String.format(Locale.getDefault(), "%02d/%02d/%d", month + 1, dayOfMonth, year);
                     btnStartDate.setText(dateStr);
 
                     if (hasFilterEndDate && filterEndDateCal.before(filterStartDateCal)) {
@@ -481,7 +501,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
                     filterEndDateCal.set(Calendar.MILLISECOND, 0);
                     hasFilterEndDate = true;
 
-                    String dateStr = String.format(Locale.getDefault(), "%02d/%02d/%d", dayOfMonth, month + 1, year);
+                    String dateStr = String.format(Locale.getDefault(), "%02d/%02d/%d", month + 1, dayOfMonth, year);
                     btnEndDate.setText(dateStr);
                 }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH));
 
@@ -618,7 +638,15 @@ public class MovieDetailsActivity extends AppCompatActivity {
         if (isCinemaSelected) {
             displayShowtimesData();
         } else {
-            showMessage("Choose your cinemas to see showtimes.");
+            if (tvShowtimesEmpty != null) {
+                tvShowtimesEmpty.setVisibility(View.GONE);
+            }
+            if (llDates != null) {
+                llDates.setVisibility(View.GONE);
+            }
+            if (llShowtimes != null) {
+                llShowtimes.setVisibility(View.GONE);
+            }
         }
     }
 
@@ -913,12 +941,11 @@ public class MovieDetailsActivity extends AppCompatActivity {
             if (sList == null || sList.isEmpty()) continue;
             String cinemaId = getCinemaId(sList.get(0));
             String company = getCompany(cinemaId);
-            if (company.isEmpty()) {
+            if (company == null || company.isEmpty()) {
                 company = "Other";
             }
 
-            Integer countObj = companyBranchCount.get(company);
-            int count = countObj != null ? countObj : 0;
+            int count = companyBranchCount.getOrDefault(company, 0);
             if (count < 5) {
                 companyBranchCount.put(company, count + 1);
                 limitedGroupKeys.add(groupKey);

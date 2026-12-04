@@ -68,11 +68,12 @@ public class MovieListActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 
-        // Ensures status bar text/icons are always light (white)
+        // Ensures status bar background is white and text/icons are dark (black) in both light and dark modes
+        getWindow().setStatusBarColor(Color.WHITE);
         WindowInsetsControllerCompat windowInsetsController =
                 WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         if (windowInsetsController != null) {
-            windowInsetsController.setAppearanceLightStatusBars(false);
+            windowInsetsController.setAppearanceLightStatusBars(true);
         }
 
         setContentView(R.layout.activity_movie_list);

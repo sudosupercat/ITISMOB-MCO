@@ -1,5 +1,6 @@
 package com.itismob.s03.group5.cinemoto;
 
+import android.widget.ImageButton;
 import android.graphics.Paint;
 import android.os.Bundle;
 import android.util.Patterns;
@@ -10,6 +11,13 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import android.view.ViewGroup;
+import androidx.activity.EdgeToEdge;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthInvalidUserException;
@@ -26,6 +34,21 @@ public class ForgotPasswordActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_forgot_password);
 
+        EdgeToEdge.enable(this);
+
+        WindowInsetsControllerCompat insetsController =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (insetsController != null) {
+            insetsController.setAppearanceLightStatusBars(true);
+        }
+
+        ViewGroup rootScroll = (ViewGroup) ((ViewGroup) findViewById(android.R.id.content)).getChildAt(0);
+        ViewCompat.setOnApplyWindowInsetsListener(rootScroll, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(bars.left, bars.top, bars.right, 0);
+            return insets;
+        });
+
         mAuth = FirebaseAuth.getInstance();
 
         etResetEmail = findViewById(R.id.etResetEmail);
@@ -36,6 +59,10 @@ public class ForgotPasswordActivity extends AppCompatActivity {
         tvBackToLogin.setPaintFlags(tvBackToLogin.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
 
         tvBackToLogin.setOnClickListener(v -> finish());
+        ImageButton btnBack = findViewById(R.id.btnBack);
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> finish());
+        }
         btnSendReset.setOnClickListener(v -> sendPasswordReset());
     }
 

@@ -40,17 +40,35 @@
                     android:background="#DCFCE7" />
             </LinearLayout>
 
-            <TextView
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="top|start"
                 android:layout_marginStart="28dp"
                 android:layout_marginTop="24dp"
-                android:fontFamily="sans-serif-medium"
-                android:letterSpacing="0.14"
-                android:text="CINEMOTO"
-                android:textColor="#1B6B3A"
-                android:textSize="11sp" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/btnBack"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_swiss_outline_btn"
+                    android:contentDescription="Back"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:src="?attr/homeAsUpIndicator"
+                    app:tint="#1B6B3A" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Back to login"
+                    android:textColor="#1B6B3A"
+                    android:textSize="11sp" />
+            </LinearLayout>
 
             <TextView
                 android:layout_width="match_parent"

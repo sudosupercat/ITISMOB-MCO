@@ -98,7 +98,7 @@
                 android:layout_height="76dp"
                 android:layout_gravity="top|start"
                 android:layout_marginStart="28dp"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="58dp"
                 android:contentDescription="Cinemoto Logo"
                 android:scaleType="fitStart"
                 android:src="@drawable/cinemoto_logo" />
@@ -221,11 +221,24 @@
                 android:id="@+id/tvPasswordError"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="14dp"
+                android:layout_marginBottom="4dp"
                 android:text="Please enter your password"
                 android:textColor="#C62828"
                 android:textSize="12sp"
                 android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvForgotPassword"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="10dp"
+                android:fontFamily="sans-serif-medium"
+                android:paddingVertical="4dp"
+                android:text="Forgot password?"
+                android:textColor="#1B6B3A"
+                android:textSize="13sp" />
 
             <Button
                 android:id="@+id/btnLogin"
@@ -252,6 +265,212 @@
                 android:text="Don’t have an account? Sign up"
                 android:textColor="#1B6B3A"
                 android:textSize="14sp" />
+
+        </LinearLayout>
+
+        <!-- Flexible White Spacer (Absorbs extra screen height so squares never stretch) -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- Pure 2D Blocky Pixel Gradient Container (Fixed 8 Rows x 22dp = 176dp) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="225dp"
+            android:orientation="vertical">
+
+            <!-- Row 1 (Top - Fades seamlessly into white form area) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#FFFFFF" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#FFFFFF" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#F0FDF4" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#FFFFFF" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#FFFFFF" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#DCFCE7" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#FFFFFF" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#FFFFFF" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#F0FDF4" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#FFFFFF" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#FFFFFF" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#FFFFFF" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#F0FDF4" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#FFFFFF" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#DCFCE7" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#FFFFFF" />
+            </LinearLayout>
+
+            <!-- Row 2 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#FFFFFF" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#F0FDF4" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#FFFFFF" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#DCFCE7" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#F0FDF4" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#FFFFFF" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#86EFAC" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#F0FDF4" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#FFFFFF" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#DCFCE7" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#FFFFFF" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#F0FDF4" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#FFFFFF" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#DCFCE7" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#FFFFFF" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#F0FDF4" />
+            </LinearLayout>
+
+            <!-- Row 3 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#F0FDF4" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#DCFCE7" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#F0FDF4" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#86EFAC" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#DCFCE7" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#F0FDF4" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#4ADE80" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#DCFCE7" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#86EFAC" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#F0FDF4" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#DCFCE7" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#86EFAC" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#F0FDF4" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#FFFFFF" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#DCFCE7" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#F0FDF4" />
+            </LinearLayout>
+
+            <!-- Row 4 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#DCFCE7" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#86EFAC" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#4ADE80" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#DCFCE7" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#38A169" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#86EFAC" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#4ADE80" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#2E8B57" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#4ADE80" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#86EFAC" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#38A169" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#4ADE80" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#DCFCE7" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#86EFAC" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#4ADE80" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#DCFCE7" />
+            </LinearLayout>
+
+            <!-- Row 5 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#86EFAC" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#4ADE80" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#38A169" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#2E8B57" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#4ADE80" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#1B6B3A" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#38A169" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#2E8B57" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#1B6B3A" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#38A169" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#2E8B57" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#4ADE80" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#38A169" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#2E8B57" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#86EFAC" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#4ADE80" />
+            </LinearLayout>
+
+            <!-- Row 6 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#4ADE80" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#38A169" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#2E8B57" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#1B6B3A" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#38A169" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#14532D" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#1B6B3A" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#14532D" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#2E8B57" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#1B6B3A" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#14532D" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#1B6B3A" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#2E8B57" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#38A169" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#4ADE80" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#2E8B57" />
+            </LinearLayout>
+
+            <!-- Row 7 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#38A169" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#2E8B57" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#1B6B3A" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#14532D" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#1B6B3A" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#14532D" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#1B6B3A" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#14532D" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#14532D" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#1B6B3A" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#14532D" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#14532D" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#1B6B3A" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#2E8B57" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#1B6B3A" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#38A169" />
+            </LinearLayout>
+
+            <!-- Row 8 (Bottom edge) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#2E8B57" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#1B6B3A" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#14532D" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#14532D" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#1B6B3A" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#14532D" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#14532D" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#14532D" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#1B6B3A" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#14532D" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#14532D" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#1B6B3A" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#14532D" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#1B6B3A" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#14532D" />
+                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#2E8B57" />
+            </LinearLayout>
 
         </LinearLayout>
     </LinearLayout>

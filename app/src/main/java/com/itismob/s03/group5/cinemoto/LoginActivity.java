@@ -19,7 +19,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 public class LoginActivity extends AppCompatActivity {
 
     private EditText etEmailOrUsername, etPassword;
-    private TextView tvEmailOrUsernameError, tvPasswordError, tvGoToRegister;
+    private TextView tvEmailOrUsernameError, tvPasswordError, tvForgotPassword, tvGoToRegister;
     private Button btnLogin;
 
     private FirebaseAuth mAuth;
@@ -30,6 +30,8 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
+
+
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
@@ -39,6 +41,12 @@ public class LoginActivity extends AppCompatActivity {
         tvPasswordError = findViewById(R.id.tvPasswordError);
         btnLogin = findViewById(R.id.btnLogin);
         tvGoToRegister = findViewById(R.id.tvGoToRegister);
+        tvForgotPassword = findViewById(R.id.tvForgotPassword);
+
+        if (tvForgotPassword != null) {
+            tvForgotPassword.setOnClickListener(v ->
+                    startActivity(new Intent(LoginActivity.this, ForgotPasswordActivity.class)));
+        }
 
         btnLogin.setOnClickListener(v -> loginUser());
 

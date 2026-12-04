@@ -69,6 +69,16 @@ public class EditProfileActivity extends AppCompatActivity {
             });
         }
 
+        View scrollView = findViewById(R.id.scrollView);
+        if (scrollView != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(scrollView, (v, insets) -> {
+                Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+                Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), Math.max(ime.bottom, bars.bottom));
+                return insets;
+            });
+        }
+
         initViews();
         loadUserProfileFromFirestore();
         setupListeners();

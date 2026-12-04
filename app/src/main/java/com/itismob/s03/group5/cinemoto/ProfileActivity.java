@@ -32,7 +32,9 @@ import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FirebaseFirestoreSettings;
 import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.firestore.PersistentCacheSettings;
 
 public class ProfileActivity extends AppCompatActivity {
 
@@ -57,6 +59,14 @@ public class ProfileActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+
+        try {
+            FirebaseFirestoreSettings settings = new FirebaseFirestoreSettings.Builder()
+                    .setLocalCacheSettings(PersistentCacheSettings.newBuilder().build())
+                    .build();
+            FirebaseFirestore.getInstance().setFirestoreSettings(settings);
+        } catch (IllegalStateException ignored) {
+        }
 
         WindowInsetsControllerCompat windowInsetsController =
                 WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
@@ -83,7 +93,6 @@ public class ProfileActivity extends AppCompatActivity {
         initViews();
         setupRecyclerViews();
         setupClickListeners();
-        listenForUserReviews();
     }
 
     private void initViews() {
@@ -313,13 +322,21 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onDestroy() {
-        super.onDestroy();
+    protected void onStart() {
+        super.onStart();
+        listenForUserReviews();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
         if (movieReviewsListener != null) {
             movieReviewsListener.remove();
+            movieReviewsListener = null;
         }
         if (cinemaReviewsListener != null) {
             cinemaReviewsListener.remove();
+            cinemaReviewsListener = null;
         }
     }
 }

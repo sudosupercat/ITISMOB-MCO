@@ -9,11 +9,7 @@ import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.location.Location;
 import android.os.Bundle;
-import android.text.SpannableString;
-import android.text.Spanned;
 import android.text.TextUtils;
-import android.text.style.ForegroundColorSpan;
-import android.text.style.RelativeSizeSpan;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -909,6 +905,27 @@ public class MovieDetailsActivity extends AppCompatActivity {
             return byDistance != 0 ? byDistance : a.compareTo(b);
         });
 
+        // Limit each company to at most 5 branches
+        Map<String, Integer> companyBranchCount = new HashMap<>();
+        List<String> limitedGroupKeys = new ArrayList<>();
+        for (String groupKey : groupKeys) {
+            List<DocumentSnapshot> sList = groups.get(groupKey);
+            if (sList == null || sList.isEmpty()) continue;
+            String cinemaId = getCinemaId(sList.get(0));
+            String company = getCompany(cinemaId);
+            if (company.isEmpty()) {
+                company = "Other";
+            }
+
+            Integer countObj = companyBranchCount.get(company);
+            int count = countObj != null ? countObj : 0;
+            if (count < 5) {
+                companyBranchCount.put(company, count + 1);
+                limitedGroupKeys.add(groupKey);
+            }
+        }
+        groupKeys = limitedGroupKeys;
+
         if (MAX_CINEMAS_SHOWN > 0 && groupKeys.size() > MAX_CINEMAS_SHOWN) {
             groupKeys = new ArrayList<>(groupKeys.subList(0, MAX_CINEMAS_SHOWN));
         }
@@ -927,29 +944,12 @@ public class MovieDetailsActivity extends AppCompatActivity {
             String cinemaId = getCinemaId(sList.get(0));
             String cinemaName = getCinemaName(cinemaId);
 
-            LinkedHashSet<String> experienceTags = new LinkedHashSet<>();
-            HashSet<String> distinctExperiences = new HashSet<>();
-            for (DocumentSnapshot doc : sList) {
-                String slotExperience = getExperience(doc);
-                if (slotExperience.isEmpty()) continue;
-                distinctExperiences.add(slotExperience);
-                for (String tag : slotExperience.split(",")) experienceTags.add(tag.trim());
-            }
-            String experience = TextUtils.join(", ", experienceTags);
-            boolean showSlotExperience = distinctExperiences.size() > 1;
-
             View cinemaView = inflater.inflate(R.layout.item_cinema_showtime, llShowtimes, false);
             TextView tvCinemaName = cinemaView.findViewById(R.id.tvCinemaName);
             TextView tvDistance = cinemaView.findViewById(R.id.tvDistance);
-            TextView tvExperience = cinemaView.findViewById(R.id.tvExperience);
             LinearLayout llSlots = cinemaView.findViewById(R.id.llSlots);
 
             tvCinemaName.setText(cinemaName);
-            if (!TextUtils.isEmpty(experience)) {
-                tvExperience.setText(experience);
-            } else {
-                tvExperience.setVisibility(View.GONE);
-            }
 
             Double distance = getDistanceKm(cinemaId);
             if (distance != null) {
@@ -958,7 +958,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
                 tvDistance.setVisibility(View.GONE);
             }
 
-            Cinema dummyCinema = new Cinema(cinemaName, !TextUtils.isEmpty(experience) ? experience : "Regular", "", "", new String[]{});
+            Cinema dummyCinema = new Cinema(cinemaName, "Regular", "", "", new String[]{});
 
             for (DocumentSnapshot doc : sList) {
                 long startMillis = getStartMillis(doc);
@@ -970,19 +970,21 @@ public class MovieDetailsActivity extends AppCompatActivity {
 
                 View slotView = inflater.inflate(R.layout.item_showtime_slot, llSlots, false);
                 TextView tvTime = slotView.findViewById(R.id.tvTime);
+                TextView tvSlotExperience = slotView.findViewById(R.id.tvExperience);
                 ImageView ivPopcorn = slotView.findViewById(R.id.ivPopcorn);
 
                 String label = isSoldOut ? time + " (Sold Out)" : time;
                 String slotExperience = getExperience(doc);
+                tvTime.setText(label);
                 tvTime.setTextColor(isSoldOut ? Color.parseColor("#888888") : Color.BLACK);
-                if (showSlotExperience && !slotExperience.isEmpty()) {
-                    SpannableString text = new SpannableString(label + "\n" + slotExperience);
-                    int start = label.length() + 1;
-                    text.setSpan(new RelativeSizeSpan(0.75f), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                    text.setSpan(new ForegroundColorSpan(Color.parseColor("#777777")), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                    tvTime.setText(text);
-                } else {
-                    tvTime.setText(label);
+
+                if (tvSlotExperience != null) {
+                    if (!slotExperience.isEmpty()) {
+                        tvSlotExperience.setText(slotExperience);
+                        tvSlotExperience.setVisibility(View.VISIBLE);
+                    } else {
+                        tvSlotExperience.setVisibility(View.GONE);
+                    }
                 }
 
                 final Screening screening = new Screening(currentMovie, dummyCinema, startMillis);

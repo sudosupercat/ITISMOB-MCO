@@ -7,6 +7,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.util.Base64;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -18,6 +19,7 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
 
@@ -95,7 +97,26 @@ public class FeedbackActivity extends AppCompatActivity {
                 findViewById(R.id.ivStar5)
         };
 
-        spinnerAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, targetNames);
+        spinnerAdapter = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, targetNames) {
+            @NonNull
+            @Override
+            public View getView(int position, View convertView, @NonNull ViewGroup parent) {
+                View view = super.getView(position, convertView, parent);
+                view.setBackgroundColor(Color.WHITE);
+                TextView tv = view.findViewById(android.R.id.text1);
+                if (tv != null) tv.setTextColor(Color.parseColor("#000000"));
+                return view;
+            }
+
+            @Override
+            public View getDropDownView(int position, View convertView, @NonNull ViewGroup parent) {
+                View view = super.getDropDownView(position, convertView, parent);
+                view.setBackgroundColor(Color.WHITE);
+                TextView tv = view.findViewById(android.R.id.text1);
+                if (tv != null) tv.setTextColor(Color.parseColor("#000000"));
+                return view;
+            }
+        };
         spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerTarget.setAdapter(spinnerAdapter);
 

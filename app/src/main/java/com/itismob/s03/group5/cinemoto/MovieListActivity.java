@@ -205,6 +205,7 @@ public class MovieListActivity extends AppCompatActivity {
             for (String genreName : fetchedGenres) {
                 MaterialCheckBox cb = new MaterialCheckBox(this);
                 cb.setText(genreName); // Sets the genre name from the "name" field
+                cb.setTextColor(Color.parseColor("#111C14"));
                 cb.setButtonTintList(ColorStateList.valueOf(Color.parseColor("#217E38")));
                 cb.setButtonIconTintList(ColorStateList.valueOf(Color.WHITE));
 

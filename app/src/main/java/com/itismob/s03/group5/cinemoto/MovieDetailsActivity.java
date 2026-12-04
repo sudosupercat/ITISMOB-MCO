@@ -104,6 +104,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
     private static final long SCREENINGS_TTL_MS = 15 * 60 * 1000L;
     private static final long CINEMAS_TTL_MS = 24 * 60 * 60 * 1000L;
     private static final long REVIEWS_TTL_MS = 10 * 60 * 1000L;
+    private static final int REVIEWS_LIMIT = 10;
 
     private static final TimeZone PH_TZ = TimeZone.getTimeZone("Asia/Manila");
     private static final boolean HIDE_PAST_SCREENINGS = true;
@@ -264,12 +265,10 @@ public class MovieDetailsActivity extends AppCompatActivity {
     private void loadReviews(Movie movie) {
         SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
         Query query = FirebaseFirestore.getInstance().collection("movie_reviews")
-                .whereEqualTo("movieId", movie.getId())
-                .orderBy("createdAt", Query.Direction.DESCENDING)
-                .limit(10);
+                .whereEqualTo("movieId", movie.getId());
 
         String key = "reviews_fetch_" + movie.getId();
-        boolean isStale = System.currentTimeMillis() - prefs.getLong(key, 0) > 10 * 60 * 1000; // 10 minutes
+        boolean isStale = System.currentTimeMillis() - prefs.getLong(key, 0) > REVIEWS_TTL_MS;
 
         query.get(Source.CACHE)
                 .addOnSuccessListener(snapshot -> {
@@ -280,10 +279,12 @@ public class MovieDetailsActivity extends AppCompatActivity {
     }
 
     private void fetchReviewsFromServer(Movie movie, Query query, SharedPreferences prefs, String key) {
-        query.get(Source.SERVER).addOnSuccessListener(snapshot -> {
-            prefs.edit().putLong(key, System.currentTimeMillis()).apply();
-            showReviews(movie, snapshot);
-        });
+        query.get(Source.SERVER)
+                .addOnSuccessListener(snapshot -> {
+                    prefs.edit().putLong(key, System.currentTimeMillis()).apply();
+                    showReviews(movie, snapshot);
+                })
+                .addOnFailureListener(e -> Log.e("Reviews", "Server load failed", e));
     }
 
     private void showReviews(Movie movie, QuerySnapshot snapshots) {
@@ -295,6 +296,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
             long m2 = t2 != null ? t2.toDate().getTime() : 0L;
             return Long.compare(m2, m1);
         });
+        if (docs.size() > REVIEWS_LIMIT) docs = new ArrayList<>(docs.subList(0, REVIEWS_LIMIT));
 
         movieReviews.clear();
         SimpleDateFormat sdf = new SimpleDateFormat("'Reviewed on' dd MMM yyyy", Locale.ENGLISH);
@@ -989,6 +991,13 @@ public class MovieDetailsActivity extends AppCompatActivity {
                     ivPopcorn.setImageResource(R.drawable.ic_popcorn_selected);
                 } else {
                     ivPopcorn.setImageResource(R.drawable.ic_popcorn_unselected);
+                }
+
+                if (isSoldOut) {
+                    ivPopcorn.setEnabled(false);
+                    ivPopcorn.setAlpha(0.3f);
+                    llSlots.addView(slotView);
+                    continue;
                 }
 
                 ivPopcorn.setOnClickListener(v -> {

@@ -21,14 +21,15 @@
         android:paddingTop="14dp"
         android:paddingBottom="12dp">
 
-        <!-- Profile -->
-        <de.hdodenhof.circleimageview.CircleImageView
+        <!-- Square Profile Picture -->
+        <ImageView
             android:id="@+id/profile_image"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:src="@drawable/ic_pfp"
-            app:civ_border_color="#1B6B3A"
-            app:civ_border_width="1.5dp" />
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:contentDescription="Profile"
+            android:padding="1.5dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_pfp" />
 
         <!-- Search Bar -->
         <androidx.appcompat.widget.SearchView
@@ -45,9 +46,11 @@
             android:layout_width="38dp"
             android:layout_height="38dp"
             android:background="@drawable/bg_swiss_outline_btn"
+            android:contentDescription="Filter movies"
             android:padding="8dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/ic_filter" />
+            android:src="@drawable/ic_filter"
+            app:tint="#1B6B3A" />
 
     </LinearLayout>
 

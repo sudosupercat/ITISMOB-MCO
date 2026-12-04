@@ -13,6 +13,7 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.GridLayout;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -40,15 +41,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import de.hdodenhof.circleimageview.CircleImageView;
-
 public class MovieListActivity extends AppCompatActivity {
 
     private RecyclerView rvMovieList;
     private ArrayList<Movie> movie;
     private MovieAdapter adapter;
     private SearchView searchView;
-    private CircleImageView profile_image;
+    private ImageView profile_image;
     private ImageButton ivFilters;
 
     // Search query state

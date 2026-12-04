@@ -109,10 +109,10 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|start"
                 android:layout_marginHorizontal="28dp"
-                android:layout_marginBottom="16dp"
+                android:layout_marginBottom="10dp"
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="-0.03"
-                android:lineSpacingMultiplier="0.94"
+                android:lineSpacingMultiplier="0.85"
                 android:text="Welcome\nback!"
                 android:textColor="#111C14"
                 android:textSize="48sp" />

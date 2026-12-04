@@ -98,19 +98,10 @@
                 android:layout_weight="1"
                 android:fontFamily="sans-serif"
                 android:lineSpacingExtra="2dp"
-                android:text="New member\nRegistration"
+                android:text="Sign up before\ncontinuing."
                 android:textColor="#5A6B5E"
                 android:textSize="12sp" />
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:fontFamily="sans-serif"
-                android:lineSpacingExtra="2dp"
-                android:text="Sign up before\ncontinuing."
-                android:textColor="#111C14"
-                android:textSize="12sp" />
         </LinearLayout>
 
         <View

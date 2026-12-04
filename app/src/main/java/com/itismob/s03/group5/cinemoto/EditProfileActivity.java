@@ -19,8 +19,10 @@ import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
+import com.google.firebase.firestore.WriteBatch;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -187,12 +189,16 @@ public class EditProfileActivity extends AppCompatActivity {
             db.collection("users").document(uid)
                     .update(userData)
                     .addOnSuccessListener(unused -> {
+                        syncReviewsUsername(uid, userName);
                         updatePasswordIfProvided(currentUser, newPassword);
                     })
                     .addOnFailureListener(e -> {
                         db.collection("users").document(uid)
                                 .set(userData, SetOptions.merge())
-                                .addOnSuccessListener(unused2 -> updatePasswordIfProvided(currentUser, newPassword))
+                                .addOnSuccessListener(unused2 -> {
+                                    syncReviewsUsername(uid, userName);
+                                    updatePasswordIfProvided(currentUser, newPassword);
+                                })
                                 .addOnFailureListener(e2 -> {
                                     if (btnSaveProfile != null) btnSaveProfile.setEnabled(true);
                                     Toast.makeText(this, "Failed to update profile: " + e2.getMessage(), Toast.LENGTH_SHORT).show();
@@ -203,6 +209,28 @@ public class EditProfileActivity extends AppCompatActivity {
             Toast.makeText(this, "Profile updated locally!", Toast.LENGTH_SHORT).show();
             finish();
         }
+    }
+
+    private void syncReviewsUsername(String uid, String newUserName) {
+        if (TextUtils.isEmpty(newUserName)) return;
+
+        db.collection("movie_reviews").whereEqualTo("userId", uid).get()
+                .addOnSuccessListener(snapshots -> {
+                    WriteBatch batch = db.batch();
+                    for (DocumentSnapshot doc : snapshots) {
+                        batch.update(doc.getReference(), "userName", newUserName);
+                    }
+                    batch.commit();
+                });
+
+        db.collection("cinema_reviews").whereEqualTo("userId", uid).get()
+                .addOnSuccessListener(snapshots -> {
+                    WriteBatch batch = db.batch();
+                    for (DocumentSnapshot doc : snapshots) {
+                        batch.update(doc.getReference(), "userName", newUserName);
+                    }
+                    batch.commit();
+                });
     }
 
     private void updatePasswordIfProvided(FirebaseUser currentUser, String newPassword) {

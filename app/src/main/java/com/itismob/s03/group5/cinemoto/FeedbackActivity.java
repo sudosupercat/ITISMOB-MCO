@@ -262,21 +262,24 @@ public class FeedbackActivity extends AppCompatActivity {
         String uid = currentUser.getUid();
         String targetId = targetIds.get(selectedPos);
         String targetName = targetNames.get(selectedPos);
+        String cachedUsername = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE)
+                .getString("username", "");
 
-        // Fetch reviewer's name from users/{uid} so Movie/Cinema Details & Profile can display it directly
+        // Fetch reviewer's username from users/{uid} so Movie/Cinema Details & Profile display it directly
         db.collection("users").document(uid)
                 .get()
                 .addOnSuccessListener(userDoc -> {
-                    String firstName = userDoc.getString("firstName");
-                    String lastName = userDoc.getString("lastName");
-                    String fullName = ((firstName != null ? firstName : "") + " " + (lastName != null ? lastName : "")).trim();
-                    if (fullName.isEmpty()) fullName = currentUser.getEmail();
+                    String userName = userDoc.getString("userName");
+                    if (userName == null || userName.trim().isEmpty()) {
+                        userName = !cachedUsername.isEmpty() ? cachedUsername : currentUser.getEmail();
+                    }
 
-                    saveReviewDocument(uid, fullName, targetId, targetName, comment);
+                    saveReviewDocument(uid, userName, targetId, targetName, comment);
                 })
-                .addOnFailureListener(e ->
-                        saveReviewDocument(uid, currentUser.getEmail(), targetId, targetName, comment)
-                );
+                .addOnFailureListener(e -> {
+                    String fallback = !cachedUsername.isEmpty() ? cachedUsername : currentUser.getEmail();
+                    saveReviewDocument(uid, fallback, targetId, targetName, comment);
+                });
     }
 
     private void saveReviewDocument(String uid, String userName, String targetId, String targetName, String comment) {

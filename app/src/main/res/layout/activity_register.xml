@@ -3,343 +3,462 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:background="@drawable/bg_gradient">
+    android:background="#FFFFFF"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="32dp">
+        android:orientation="vertical">
 
-        <TextView
+        <!-- Hero Section: Stepped Geometric Blocks Behind Display Typography -->
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="The show's\nabout to start."
-            android:textSize="52sp"
-            android:textColor="#F5F5F5"
-            android:fontFamily="sans-serif-light"
-            android:lineSpacingExtra="-8dp"
-            android:layout_marginTop="16dp"/>
+            android:layout_height="220dp">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Sign up before continuing."
-            android:textSize="22sp"
-            android:textColor="#F5F5F5"
-            android:fontFamily="sans-serif-light"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="32dp" />
+            <!-- Stepped Architectural Green Blocks (Right Side) -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|end"
+                android:gravity="end"
+                android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="First Name"
-            android:textSize="18sp"
-            android:textColor="#3D3D3D"
-            android:layout_marginBottom="4dp"/>
-        <EditText
-            android:id="@+id/etInfo1"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:background="@drawable/edittext_border"
-            android:paddingHorizontal="12dp"
-            android:inputType="textPersonName"
-            android:layout_marginBottom="10dp"/>
-        <TextView
-            android:id="@+id/tvInfo1Error"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Please enter"
-            android:textColor="#FF0000"
-            android:textSize="12sp"
-            android:visibility="gone"
-            android:layout_marginBottom="8dp"/>
+                <View
+                    android:layout_width="96dp"
+                    android:layout_height="44dp"
+                    android:background="#1B6B3A" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Last Name"
-            android:textSize="18sp"
-            android:textColor="#3D3D3D"
-            android:layout_marginBottom="4dp"/>
-        <EditText
-            android:id="@+id/etInfo2"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:background="@drawable/edittext_border"
-            android:paddingHorizontal="12dp"
-            android:inputType="textPersonName"
-            android:layout_marginBottom="10dp"/>
-        <TextView
-            android:id="@+id/tvInfo2Error"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Please enter"
-            android:textColor="#FF0000"
-            android:textSize="12sp"
-            android:visibility="gone"
-            android:layout_marginBottom="8dp"/>
+                <View
+                    android:layout_width="144dp"
+                    android:layout_height="44dp"
+                    android:background="#38A169" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Username"
-            android:textSize="18sp"
-            android:textColor="#3D3D3D"
-            android:layout_marginBottom="4dp"/>
-        <EditText
-            android:id="@+id/etInfo3"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:background="@drawable/edittext_border"
-            android:paddingHorizontal="12dp"
-            android:inputType="textNoSuggestions"
-            android:maxLines="1"
-            android:layout_marginBottom="10dp"/>
-        <TextView
-            android:id="@+id/tvInfo3Error"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Please enter a username"
-            android:textColor="#FF0000"
-            android:textSize="12sp"
-            android:visibility="gone"
-            android:layout_marginBottom="8dp"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Contact Number"
-            android:textSize="18sp"
-            android:textColor="#3D3D3D"
-            android:layout_marginBottom="4dp"/>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:background="@drawable/edittext_border"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:layout_marginBottom="10dp">
+                <View
+                    android:layout_width="64dp"
+                    android:layout_height="44dp"
+                    android:background="#DCFCE7" />
+            </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingStart="12dp"
-                android:paddingEnd="10dp"
-                android:text="🇵🇭 +63"
-                android:textColor="#3D3D3D"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:layout_gravity="top|start"
+                android:layout_marginStart="28dp"
+                android:layout_marginTop="24dp"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.14"
+                android:text="CINEMOTO"
+                android:textColor="#1B6B3A"
+                android:textSize="11sp" />
 
-            <View
-                android:layout_width="1dp"
-                android:layout_height="24dp"
-                android:background="#BDBDBD" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|start"
+                android:layout_marginHorizontal="28dp"
+                android:layout_marginBottom="12dp"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="-0.03"
+                android:lineSpacingMultiplier="0.94"
+                android:text="The show’s\nabout to start."
+                android:textColor="#111C14"
+                android:textSize="40sp" />
+        </FrameLayout>
 
-            <EditText
-                android:id="@+id/etInfo4"
+        <!-- Two-Column Subtitle Metadata -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="28dp"
+            android:paddingBottom="20dp">
+
+            <TextView
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:background="@null"
-                android:digits="0123456789"
-                android:inputType="number"
-                android:maxLength="11"
-                android:paddingHorizontal="10dp"
-                android:text="09"
-                android:textColor="#3D3D3D"
-                android:textSize="16sp" />
+                android:fontFamily="sans-serif"
+                android:lineSpacingExtra="2dp"
+                android:text="New member\nRegistration"
+                android:textColor="#5A6B5E"
+                android:textSize="12sp" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif"
+                android:lineSpacingExtra="2dp"
+                android:text="Sign up before\ncontinuing."
+                android:textColor="#111C14"
+                android:textSize="12sp" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/tvInfo4Error"
+        <View
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Please enter"
-            android:textColor="#FF0000"
-            android:textSize="12sp"
-            android:visibility="gone"
-            android:layout_marginBottom="8dp"/>
+            android:layout_height="1dp"
+            android:layout_marginHorizontal="28dp"
+            android:background="#E2E8E3" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Email"
-            android:textSize="18sp"
-            android:textColor="#3D3D3D"
-            android:layout_marginBottom="4dp"/>
-        <EditText
-            android:id="@+id/etInfo5"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:background="@drawable/edittext_border"
-            android:paddingHorizontal="12dp"
-            android:inputType="textEmailAddress"
-            android:layout_marginBottom="10dp"/>
-        <TextView
-            android:id="@+id/tvInfo5Error"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Please enter"
-            android:textColor="#FF0000"
-            android:textSize="12sp"
-            android:visibility="gone"
-            android:layout_marginBottom="8dp"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Password"
-            android:textSize="18sp"
-            android:textColor="#3D3D3D"
-            android:layout_marginBottom="4dp"/>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginBottom="6dp"
-            android:background="@drawable/edittext_border"
-            app:boxBackgroundMode="none"
-            app:endIconMode="password_toggle"
-            app:endIconTint="#3D3D3D"
-            app:hintEnabled="false">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etInfo6"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="@null"
-                android:inputType="textPassword"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="0dp" />
-        </com.google.android.material.textfield.TextInputLayout>
-
+        <!-- Registration Form -->
         <LinearLayout
-            android:id="@+id/layoutPasswordStrength"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:visibility="gone"
-            android:layout_marginBottom="6dp">
+            android:paddingHorizontal="28dp"
+            android:paddingTop="20dp"
+            android:paddingBottom="32dp">
 
-            <ProgressBar
-                android:id="@+id/pbPasswordStrength"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="6dp"
-                android:max="4"
-                android:progress="0" />
-
+            <!-- First Name -->
             <TextView
-                android:id="@+id/tvPasswordStrength"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="5dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="First name"
+                android:textColor="#111C14"
+                android:textSize="13sp" />
+            <EditText
+                android:id="@+id/etInfo1"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/bg_swiss_input"
+                android:inputType="textPersonName"
+                android:paddingHorizontal="14dp"
+                android:textColor="#111C14"
+                android:textSize="15sp" />
+            <TextView
+                android:id="@+id/tvInfo1Error"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="Password strength: Weak"
+                android:layout_marginBottom="8dp"
+                android:text="Please enter"
+                android:textColor="#C62828"
                 android:textSize="12sp"
-                android:textColor="#3D3D3D" />
+                android:visibility="gone" />
+
+            <!-- Last Name -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="5dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="Last name"
+                android:textColor="#111C14"
+                android:textSize="13sp" />
+            <EditText
+                android:id="@+id/etInfo2"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/bg_swiss_input"
+                android:inputType="textPersonName"
+                android:paddingHorizontal="14dp"
+                android:textColor="#111C14"
+                android:textSize="15sp" />
+            <TextView
+                android:id="@+id/tvInfo2Error"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="Please enter"
+                android:textColor="#C62828"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <!-- Username -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="5dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="Username"
+                android:textColor="#111C14"
+                android:textSize="13sp" />
+            <EditText
+                android:id="@+id/etInfo3"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/bg_swiss_input"
+                android:inputType="textNoSuggestions"
+                android:maxLines="1"
+                android:paddingHorizontal="14dp"
+                android:textColor="#111C14"
+                android:textSize="15sp" />
+            <TextView
+                android:id="@+id/tvInfo3Error"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="Please enter a username"
+                android:textColor="#C62828"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <!-- Contact Number (PH Flag +63 + 09 prefix) -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="5dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="Contact number"
+                android:textColor="#111C14"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/bg_swiss_input"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:paddingHorizontal="12dp"
+                    android:text="🇵🇭 +63"
+                    android:textColor="#111C14"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="22dp"
+                    android:background="#D2DDD4" />
+
+                <EditText
+                    android:id="@+id/etInfo4"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:digits="0123456789"
+                    android:inputType="number"
+                    android:maxLength="11"
+                    android:paddingHorizontal="12dp"
+                    android:text="09"
+                    android:textColor="#111C14"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvInfo4Error"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="Please enter"
+                android:textColor="#C62828"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <!-- Email -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="5dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="Email"
+                android:textColor="#111C14"
+                android:textSize="13sp" />
+            <EditText
+                android:id="@+id/etInfo5"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/bg_swiss_input"
+                android:inputType="textEmailAddress"
+                android:paddingHorizontal="14dp"
+                android:textColor="#111C14"
+                android:textSize="15sp" />
+            <TextView
+                android:id="@+id/tvInfo5Error"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="Please enter"
+                android:textColor="#C62828"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <!-- Password with Eye Toggle -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="5dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="Password"
+                android:textColor="#111C14"
+                android:textSize="13sp" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginBottom="6dp"
+                android:background="@drawable/bg_swiss_input"
+                app:boxBackgroundMode="none"
+                app:endIconMode="password_toggle"
+                app:endIconTint="#1B6B3A"
+                app:hintEnabled="false">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etInfo6"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@null"
+                    android:inputType="textPassword"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="0dp"
+                    android:textColor="#111C14"
+                    android:textSize="15sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Live Password Strength Meter -->
+            <LinearLayout
+                android:id="@+id/layoutPasswordStrength"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <ProgressBar
+                    android:id="@+id/pbPasswordStrength"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="4dp"
+                    android:max="4"
+                    android:progress="0" />
+
+                <TextView
+                    android:id="@+id/tvPasswordStrength"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Password strength: Weak"
+                    android:textColor="#111C14"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Password Rules Checklist -->
+            <LinearLayout
+                android:id="@+id/layoutPasswordRules"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:background="#F8FAF8"
+                android:orientation="vertical"
+                android:padding="10dp">
+
+                <TextView
+                    android:id="@+id/tvRuleLength"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="• At least 8 characters"
+                    android:textColor="#5A6B5E"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvRuleCase"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="• Uppercase and lowercase letters (A-Z, a-z)"
+                    android:textColor="#5A6B5E"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvRuleNumber"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="• At least one number (0-9)"
+                    android:textColor="#5A6B5E"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvRuleSpecial"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="• At least one special character (!@#$...)"
+                    android:textColor="#5A6B5E"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvInfo6Error"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="Please enter"
+                android:textColor="#C62828"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <!-- Confirm Password with Eye Toggle -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="5dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="Confirm password"
+                android:textColor="#111C14"
+                android:textSize="13sp" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/bg_swiss_input"
+                app:boxBackgroundMode="none"
+                app:endIconMode="password_toggle"
+                app:endIconTint="#1B6B3A"
+                app:hintEnabled="false">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etInfo7"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@null"
+                    android:inputType="textPassword"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="0dp"
+                    android:textColor="#111C14"
+                    android:textSize="15sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/tvInfo7Error"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:text="Passwords do not match"
+                android:textColor="#C62828"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/btnSignUp"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginTop="18dp"
+                android:background="@drawable/bg_swiss_block_btn"
+                android:backgroundTint="@null"
+                android:fontFamily="sans-serif-medium"
+                android:text="Create account"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                app:backgroundTint="@null" />
+
         </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/layoutPasswordRules"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginBottom="8dp">
-
-            <TextView
-                android:id="@+id/tvRuleLength"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="• At least 8 characters"
-                android:textSize="12sp"
-                android:textColor="#4A4A4A" />
-
-            <TextView
-                android:id="@+id/tvRuleCase"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="• Uppercase and lowercase letters (A-Z, a-z)"
-                android:textSize="12sp"
-                android:textColor="#4A4A4A" />
-
-            <TextView
-                android:id="@+id/tvRuleNumber"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="• At least one number (0-9)"
-                android:textSize="12sp"
-                android:textColor="#4A4A4A" />
-
-            <TextView
-                android:id="@+id/tvRuleSpecial"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="• At least one special character (!@#$...)"
-                android:textSize="12sp"
-                android:textColor="#4A4A4A" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvInfo6Error"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Please enter"
-            android:textColor="#FF0000"
-            android:textSize="12sp"
-            android:visibility="gone"
-            android:layout_marginBottom="8dp"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Confirm Password"
-            android:textSize="18sp"
-            android:textColor="#3D3D3D"
-            android:layout_marginBottom="4dp"/>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/edittext_border"
-            app:boxBackgroundMode="none"
-            app:endIconMode="password_toggle"
-            app:endIconTint="#3D3D3D"
-            app:hintEnabled="false">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etInfo7"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="@null"
-                android:inputType="textPassword"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="0dp" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <TextView
-            android:id="@+id/tvInfo7Error"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Passwords do not match"
-            android:textColor="#FF0000"
-            android:textSize="12sp"
-            android:visibility="gone"
-            android:layout_marginBottom="16dp"/>
-
-        <Button
-            android:id="@+id/btnSignUp"
-            android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:text="Sign Up"
-            android:textAllCaps="false"
-            android:textSize="20sp"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#3D3D3D" />
-
     </LinearLayout>
 </ScrollView>

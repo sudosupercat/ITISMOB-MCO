@@ -5,15 +5,38 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#FFFFFF"
     tools:context=".MainActivity">
 
-    <TextView
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Hello World!"
+        android:gravity="start"
+        android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:orientation="horizontal">
+            <View android:layout_width="18dp" android:layout_height="18dp" android:background="#14532D" />
+            <View android:layout_width="18dp" android:layout_height="18dp" android:background="#1B6B3A" />
+            <View android:layout_width="18dp" android:layout_height="18dp" android:background="#86EFAC" />
+            <View android:layout_width="18dp" android:layout_height="18dp" android:background="#DCFCE7" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="-0.03"
+            android:text="Cinemoto"
+            android:textColor="#111C14"
+            android:textSize="38sp" />
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

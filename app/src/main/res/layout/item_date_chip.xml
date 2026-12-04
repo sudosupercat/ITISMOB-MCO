@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="72dp"
+    android:layout_width="74dp"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_date_chip"
     android:gravity="center"
@@ -11,24 +11,28 @@
         android:id="@+id/tvDayName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
+        android:letterSpacing="0.08"
         android:text="THU"
         android:textColor="#FFFFFF"
-        android:textSize="11sp" />
+        android:textSize="10sp" />
 
     <TextView
         android:id="@+id/tvDayNumber"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
         android:text="22"
         android:textColor="#FFFFFF"
-        android:textSize="18sp"
-        android:textStyle="bold" />
+        android:textSize="20sp" />
 
     <TextView
         android:id="@+id/tvMonth"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:fontFamily="sans-serif"
+        android:letterSpacing="0.08"
         android:text="OCT"
-        android:textColor="#FFFFFF"
-        android:textSize="11sp" />
+        android:textColor="#DCFCE7"
+        android:textSize="10sp" />
 </LinearLayout>

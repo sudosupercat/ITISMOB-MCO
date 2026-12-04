@@ -20,9 +20,14 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FirebaseFirestoreException;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 public class RegisterActivity extends AppCompatActivity {
@@ -75,9 +80,25 @@ public class RegisterActivity extends AppCompatActivity {
 
         btnSignUp = findViewById(R.id.btnSignUp);
 
+        setupUsernameWatcher();
         setupContactNumberWatcher();
         setupPasswordWatchers();
         btnSignUp.setOnClickListener(v -> registerUser());
+    }
+
+    private void setupUsernameWatcher() {
+        etInfo3.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                tvInfo3Error.setVisibility(View.GONE);
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
     }
 
     private void setupContactNumberWatcher() {
@@ -257,8 +278,8 @@ public class RegisterActivity extends AppCompatActivity {
             tvInfo3Error.setText("Please enter a username");
             tvInfo3Error.setVisibility(View.VISIBLE);
             hasError = true;
-        } else if (userName.contains("@") || userName.contains(" ")) {
-            tvInfo3Error.setText("Username cannot contain '@' or spaces");
+        } else if (userName.contains("@") || userName.contains(" ") || userName.contains("/")) {
+            tvInfo3Error.setText("Username cannot contain '@', '/', or spaces");
             tvInfo3Error.setVisibility(View.VISIBLE);
             hasError = true;
         }
@@ -312,63 +333,129 @@ public class RegisterActivity extends AppCompatActivity {
         }
 
         btnSignUp.setEnabled(false);
+        String userNameLower = userName.toLowerCase(Locale.ROOT);
 
-        // 1. Check if userName is already taken in Firestore
-        db.collection("users")
-                .whereEqualTo("userName", userName)
-                .limit(1)
+        // 1. Pre-check normalized username lock and any legacy accounts in Firestore
+        db.collection("usernames").document(userNameLower)
                 .get()
-                .addOnSuccessListener(querySnapshot -> {
-                    if (!querySnapshot.isEmpty()) {
+                .addOnSuccessListener(usernameDoc -> {
+                    if (usernameDoc.exists()) {
                         btnSignUp.setEnabled(true);
                         tvInfo3Error.setText("Username is already taken");
                         tvInfo3Error.setVisibility(View.VISIBLE);
                         return;
                     }
 
-                    // 2. Create Firebase Auth account
-                    mAuth.createUserWithEmailAndPassword(email, password)
-                            .addOnSuccessListener(authResult -> {
-                                if (authResult.getUser() == null) return;
-                                String uid = authResult.getUser().getUid();
+                    db.collection("users")
+                            .whereEqualTo("userName", userName)
+                            .limit(1)
+                            .get()
+                            .addOnSuccessListener(legacySnapshot -> {
+                                if (!legacySnapshot.isEmpty()) {
+                                    btnSignUp.setEnabled(true);
+                                    tvInfo3Error.setText("Username is already taken");
+                                    tvInfo3Error.setVisibility(View.VISIBLE);
+                                    return;
+                                }
 
-                                Map<String, Object> userData = new HashMap<>();
-                                userData.put("firstName", firstName);
-                                userData.put("lastName", lastName);
-                                userData.put("userName", userName);
-                                userData.put("contactNumber", contactNumber);
-                                userData.put("email", email);
-                                userData.put("profilePicture", "");
-
-                                // 3. Save profile document in users/{uid}
-                                db.collection("users").document(uid)
-                                        .set(userData)
-                                        .addOnSuccessListener(unused -> {
-                                            SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
-                                            prefs.edit()
-                                                    .putBoolean("is_logged_in", true)
-                                                    .putString("username", userName)
-                                                    .apply();
-
-                                            Toast.makeText(this, "Account created!", Toast.LENGTH_SHORT).show();
-                                            Intent intent = new Intent(RegisterActivity.this, MovieListActivity.class);
-                                            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                                            startActivity(intent);
-                                            finish();
-                                        })
-                                        .addOnFailureListener(e -> {
-                                            btnSignUp.setEnabled(true);
-                                            Toast.makeText(this, "Failed to save profile: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                                        });
+                                createAccountAndClaimUsername(
+                                        firstName,
+                                        lastName,
+                                        userName,
+                                        userNameLower,
+                                        contactNumber,
+                                        email,
+                                        password
+                                );
                             })
                             .addOnFailureListener(e -> {
                                 btnSignUp.setEnabled(true);
-                                Toast.makeText(this, "Registration failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                                Toast.makeText(this, "Error checking username: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                             });
                 })
                 .addOnFailureListener(e -> {
                     btnSignUp.setEnabled(true);
                     Toast.makeText(this, "Error checking username: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+    }
+
+    private void createAccountAndClaimUsername(
+            String firstName,
+            String lastName,
+            String userName,
+            String userNameLower,
+            String contactNumber,
+            String email,
+            String password
+    ) {
+        // 2. Create Firebase Auth account
+        mAuth.createUserWithEmailAndPassword(email, password)
+                .addOnSuccessListener(authResult -> {
+                    FirebaseUser firebaseUser = authResult.getUser();
+                    if (firebaseUser == null) {
+                        btnSignUp.setEnabled(true);
+                        return;
+                    }
+
+                    String uid = firebaseUser.getUid();
+                    DocumentReference usernameRef = db.collection("usernames").document(userNameLower);
+                    DocumentReference userRef = db.collection("users").document(uid);
+
+                    // 3. Atomically claim usernames/{userNameLower} and write users/{uid}
+                    db.runTransaction(transaction -> {
+                        DocumentSnapshot snapshot = transaction.get(usernameRef);
+                        if (snapshot.exists()) {
+                            throw new FirebaseFirestoreException(
+                                    "Username is already taken",
+                                    FirebaseFirestoreException.Code.ALREADY_EXISTS
+                            );
+                        }
+
+                        Map<String, Object> usernameLock = new HashMap<>();
+                        usernameLock.put("uid", uid);
+                        usernameLock.put("userName", userName);
+
+                        Map<String, Object> userData = new HashMap<>();
+                        userData.put("firstName", firstName);
+                        userData.put("lastName", lastName);
+                        userData.put("userName", userName);
+                        userData.put("userNameLower", userNameLower);
+                        userData.put("contactNumber", contactNumber);
+                        userData.put("email", email);
+                        userData.put("profilePicture", "");
+
+                        transaction.set(usernameRef, usernameLock);
+                        transaction.set(userRef, userData);
+                        return null;
+                    }).addOnSuccessListener(unused -> {
+                        SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
+                        prefs.edit()
+                                .putBoolean("is_logged_in", true)
+                                .putString("username", userName)
+                                .apply();
+
+                        Toast.makeText(this, "Account created!", Toast.LENGTH_SHORT).show();
+                        Intent intent = new Intent(RegisterActivity.this, MovieListActivity.class);
+                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(intent);
+                        finish();
+                    }).addOnFailureListener(e -> {
+                        // Roll back newly created Auth user so their email isn't left orphaned
+                        firebaseUser.delete();
+                        btnSignUp.setEnabled(true);
+
+                        if (e instanceof FirebaseFirestoreException
+                                && ((FirebaseFirestoreException) e).getCode() == FirebaseFirestoreException.Code.ALREADY_EXISTS) {
+                            tvInfo3Error.setText("Username is already taken");
+                            tvInfo3Error.setVisibility(View.VISIBLE);
+                        } else {
+                            Toast.makeText(this, "Failed to save profile: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                })
+                .addOnFailureListener(e -> {
+                    btnSignUp.setEnabled(true);
+                    Toast.makeText(this, "Registration failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }
 

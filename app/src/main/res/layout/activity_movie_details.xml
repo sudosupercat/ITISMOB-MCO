@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:tools="http://schemas.android.com/tools"
     android:background="#FFFFFF"
     android:orientation="vertical">
 
@@ -17,37 +17,36 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Poster -->
+            <!-- Poster Block -->
             <ImageView
                 android:id="@+id/imgPoster"
                 android:layout_width="match_parent"
-                android:layout_height="280dp"
-                android:background="#F0F0F0"
-                android:tintMode="src_over"
+                android:layout_height="290dp"
+                android:background="#111C14"
                 android:contentDescription="Movie poster"
-                app:tint="#66000000"
-                tools:src="@drawable/poster_two_valid_ids"
-                android:scaleType="centerCrop" />
+                android:scaleType="centerCrop"
+                android:tintMode="src_over"
+                app:tint="#770C1F12"
+                tools:src="@drawable/poster_two_valid_ids" />
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="280dp"
-                android:layout_marginTop="-280dp"
+                android:layout_height="290dp"
+                android:layout_marginTop="-290dp"
                 android:orientation="vertical"
-                android:paddingLeft="16dp"
-                android:paddingRight="16dp"
-                android:paddingBottom="16dp"
-                android:paddingTop="40dp">
+                android:paddingLeft="20dp"
+                android:paddingTop="36dp"
+                android:paddingRight="20dp"
+                android:paddingBottom="20dp">
 
                 <ImageButton
                     android:id="@+id/btnBack"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
-                    android:background="@drawable/bg_circle_grey"
+                    android:background="@drawable/bg_swiss_outline_btn"
                     android:contentDescription="Back"
                     android:src="@drawable/ic_back" />
 
-                <!-- Spacer -->
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
@@ -57,116 +56,197 @@
                     android:id="@+id/tvTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="-0.02"
                     android:text="Movie Title"
-                    android:textColor="#FFFF"
-                    android:textSize="26sp"
-                    android:textStyle="bold" />
+                    android:textColor="#FFFFFF"
+                    android:textSize="28sp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="10dp"
                     android:orientation="horizontal">
 
                     <TextView
                         android:id="@+id/tvContentRating"
                         style="@style/MovieChip"
-                        android:text="PG" />
+                        android:background="#1B6B3A"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
+                        android:text="PG"
+                        android:textColor="#FFFFFF" />
 
                     <TextView
                         android:id="@+id/tvGenre"
                         style="@style/MovieChip"
-                        android:text="Drama" />
+                        android:background="#FFFFFF"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
+                        android:text="Drama"
+                        android:textColor="#111C14" />
 
                     <TextView
                         android:id="@+id/tvRuntime"
                         style="@style/MovieChip"
-                        android:text="1h 33m" />
+                        android:background="#DCFCE7"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
+                        android:text="1h 33m"
+                        android:textColor="#111C14" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Movie Details -->
+            <!-- Editorial Grid Details -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="20dp">
 
-                <!-- Synopsis / director / cast -->
+                <!-- Synopsis -->
                 <TextView
                     style="@style/SectionHeader"
                     android:layout_marginTop="0dp"
-                    android:text="Synopsis" />
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="0.08"
+                    android:text="Synopsis"
+                    android:textColor="#1B6B3A"
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/tvSynopsis"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textColor="#333333"
-                    android:textSize="14sp"
-                    android:text="Test test test test test"/>
+                    android:layout_marginTop="6dp"
+                    android:lineSpacingExtra="4dp"
+                    android:text="Test test test test test"
+                    android:textColor="#111C14"
+                    android:textSize="14sp" />
 
-                <TextView
-                    style="@style/SectionHeader"
-                    android:text="Director" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="16dp"
+                    android:background="#E2E8E3" />
 
-                <TextView
-                    android:id="@+id/tvDirector"
+                <!-- Two-Column Director & Cast Grid (Swiss poster column style) -->
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textColor="#333333"
-                    android:textSize="14sp"
-                    android:text="Test Test" />
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
 
-                <TextView
-                    style="@style/SectionHeader"
-                    android:text="Cast" />
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/tvCast"
+                        <TextView
+                            style="@style/SectionHeader"
+                            android:layout_marginTop="0dp"
+                            android:fontFamily="sans-serif-medium"
+                            android:letterSpacing="0.08"
+                            android:text="Director"
+                            android:textColor="#1B6B3A"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/tvDirector"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="Test Test"
+                            android:textColor="#111C14"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1.3"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/SectionHeader"
+                            android:layout_marginTop="0dp"
+                            android:fontFamily="sans-serif-medium"
+                            android:letterSpacing="0.08"
+                            android:text="Cast"
+                            android:textColor="#1B6B3A"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/tvCast"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="Test Test"
+                            android:textColor="#111C14"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <View
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textColor="#333333"
-                    android:textSize="14sp"
-                    android:text="Test Test"/>
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="16dp"
+                    android:background="#E2E8E3" />
 
                 <!-- Reviews -->
                 <TextView
                     style="@style/SectionHeader"
-                    android:text="Reviews" />
+                    android:layout_marginTop="0dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="0.08"
+                    android:text="Reviews"
+                    android:textColor="#1B6B3A"
+                    android:textSize="12sp" />
 
-                <!-- Filled by MovieReviewAdapter -->
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvReviews"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:nestedScrollingEnabled="false"
-                    />
+                    android:layout_marginTop="8dp"
+                    android:nestedScrollingEnabled="false" />
 
                 <TextView
                     android:id="@+id/tvNoReviews"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:background="#F7F9F7"
+                    android:padding="12dp"
                     android:text="No reviews yet."
-                    android:textColor="#777777"
-                    android:textSize="14sp" />
+                    android:textColor="#5A6B5E"
+                    android:textSize="13sp" />
 
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="16dp"
+                    android:background="#E2E8E3" />
 
                 <!-- Showtimes -->
                 <TextView
                     style="@style/SectionHeader"
-                    android:text="Showtimes" />
+                    android:layout_marginTop="0dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="0.08"
+                    android:text="Showtimes"
+                    android:textColor="#1B6B3A"
+                    android:textSize="12sp" />
 
-                <!-- Date strip (item_date_chip.xml added here) -->
                 <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:background="@color/dark_green"
+                    android:background="#1B6B3A"
                     android:scrollbars="none">
 
                     <LinearLayout
@@ -183,26 +263,32 @@
                     android:layout_marginTop="12dp"
                     android:orientation="vertical" />
 
-                <!-- Empty state: shown before any cinema is picked -->
                 <TextView
                     android:id="@+id/tvShowtimesEmpty"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="#F7F9F7"
                     android:gravity="center"
                     android:padding="16dp"
                     android:text="Choose your cinemas to see showtimes."
-                    android:textColor="#777777"
-                    android:textSize="14sp" />
+                    android:textColor="#5A6B5E"
+                    android:textSize="13sp" />
 
                 <Button
                     android:id="@+id/btnViewShowtimes"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginBottom="60dp"
-                    android:backgroundTint="#205f26"
-                    android:text="View Showtimes"
-                    />
+                    android:layout_height="52dp"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="48dp"
+                    android:background="@drawable/bg_swiss_block_btn"
+                    android:backgroundTint="@null"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="View showtimes"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    app:backgroundTint="@null" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

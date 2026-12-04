@@ -3,73 +3,81 @@
     android:id="@+id/dialogContainer"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="@drawable/bg_swiss_review_dark"
     android:orientation="vertical"
-    android:padding="20dp"
-    android:background="@drawable/bg_review_card_dark">
+    android:padding="22dp">
 
-    <!-- Title and Rating Row -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
+        android:layout_marginBottom="4dp"
         android:gravity="center_vertical"
-        android:layout_marginBottom="4dp">
+        android:orientation="horizontal">
 
         <TextView
             android:id="@+id/tvDialogTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:fontFamily="sans-serif-medium"
             android:text="Review Title"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF" />
+            android:textColor="#FFFFFF"
+            android:textSize="20sp" />
 
         <ImageView
             android:id="@+id/ivDialogRating"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:src="@drawable/ic_rating_5"
-            android:contentDescription="Rating" />
+            android:contentDescription="Rating"
+            android:src="@drawable/ic_rating_5" />
     </LinearLayout>
 
-    <!-- Review Date -->
     <TextView
         android:id="@+id/tvDialogDate"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="14dp"
         android:text="Reviewed on Date"
-        android:textSize="12sp"
-        android:textColor="#CCCCCC"
-        android:layout_marginBottom="12dp" />
+        android:textColor="#86EFAC"
+        android:textSize="12sp" />
 
-    <!-- Full Review Content -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginBottom="14dp"
+        android:background="#263B2B" />
+
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginBottom="16dp">
+        android:layout_marginBottom="18dp"
+        android:layout_weight="1">
 
-        <ImageView
-            android:id="@+id/ivDialogPhoto"
-            android:layout_width="match_parent"
-            android:layout_height="200dp"
-            android:layout_marginBottom="12dp"
-            android:scaleType="centerCrop"
-            android:visibility="gone"
-            android:contentDescription="Full Review Photo" />
-
-        <TextView
-            android:id="@+id/tvDialogContent"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Full review content goes here..."
-            android:textSize="15sp"
-            android:textColor="#FFFFFF"
-            android:lineSpacingExtra="2dp" />
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/ivDialogPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="200dp"
+                android:layout_marginBottom="12dp"
+                android:contentDescription="Full Review Photo"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvDialogContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="3dp"
+                android:text="Full review content goes here..."
+                android:textColor="#FFFFFF"
+                android:textSize="15sp" />
+        </LinearLayout>
     </ScrollView>
 
-    <!-- Close Button at Bottom Right -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -78,10 +86,15 @@
         <Button
             android:id="@+id/btnCloseDialog"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_swiss_outline_btn"
+            android:backgroundTint="@null"
+            android:fontFamily="sans-serif-medium"
+            android:paddingHorizontal="20dp"
             android:text="Close"
-            android:backgroundTint="#FFFFFF"
-            android:textColor="#000000" />
+            android:textAllCaps="false"
+            android:textColor="#111C14"
+            android:textSize="13sp" />
     </LinearLayout>
 
 </LinearLayout>

@@ -5,62 +5,117 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#FFFFFF"
     android:orientation="vertical"
     tools:context=".MovieListActivity">
 
+    <!-- Clean White Top Navigation Bar -->
     <LinearLayout
         android:id="@+id/header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/dark_green"
+        android:background="#FFFFFF"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="16dp"
+        android:paddingTop="14dp"
         android:paddingBottom="12dp">
 
         <!-- Profile -->
         <de.hdodenhof.circleimageview.CircleImageView
             android:id="@+id/profile_image"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
-            android:src="@drawable/ic_pfp" />
-
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:src="@drawable/ic_pfp"
+            app:civ_border_color="#1B6B3A"
+            app:civ_border_width="1.5dp" />
 
         <!-- Search Bar -->
         <androidx.appcompat.widget.SearchView
             android:id="@+id/search_bar"
             android:layout_width="0dp"
-            android:layout_height="30dp"
+            android:layout_height="38dp"
+            android:layout_marginHorizontal="12dp"
             android:layout_weight="1"
-            android:layout_marginHorizontal="13dp"
-            android:background="@drawable/shape_search_view_bh"
-            android:backgroundTint="@color/white"/>
+            android:background="@drawable/bg_swiss_input" />
 
         <!-- Filters -->
         <ImageButton
             android:id="@+id/ivMovieFilters"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="@drawable/bg_swiss_outline_btn"
+            android:padding="8dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_filter" />
 
     </LinearLayout>
 
-    <!-- Now Showing -->
-    <TextView
-        android:layout_width="wrap_content"
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#E2E8E3" />
+
+    <!-- Asymmetric Editorial Masthead with Intersecting Green Grid -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Now Showing"
-        android:textSize="30sp"
-        android:textStyle="bold"
-        android:layout_margin="10dp"
-        android:textColor="@color/black"/>
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="14dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="-0.03"
+                android:text="Now Showing"
+                android:textColor="#111C14"
+                android:textSize="30sp" />
+        </LinearLayout>
+
+        <!-- Compact 3x3 Pixel Cluster -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+                <View android:layout_width="14dp" android:layout_height="14dp" android:background="#FFFFFF" />
+                <View android:layout_width="14dp" android:layout_height="14dp" android:background="#86EFAC" />
+                <View android:layout_width="14dp" android:layout_height="14dp" android:background="#1B6B3A" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+                <View android:layout_width="14dp" android:layout_height="14dp" android:background="#DCFCE7" />
+                <View android:layout_width="14dp" android:layout_height="14dp" android:background="#1B6B3A" />
+                <View android:layout_width="14dp" android:layout_height="14dp" android:background="#14532D" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+                <View android:layout_width="14dp" android:layout_height="14dp" android:background="#1B6B3A" />
+                <View android:layout_width="14dp" android:layout_height="14dp" android:background="#FFFFFF" />
+                <View android:layout_width="14dp" android:layout_height="14dp" android:background="#38A169" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#E2E8E3" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvMovieList"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:clipToPadding="false"/>
+        android:clipToPadding="false"
+        android:paddingTop="6dp" />
 
 </LinearLayout>

@@ -121,6 +121,7 @@ public class MovieListActivity extends AppCompatActivity {
 
         // Profile click navigation
         profile_image = findViewById(R.id.profile_image);
+        loadProfilePicture();
         profile_image.setOnClickListener(v -> {
             Intent intent = new Intent(MovieListActivity.this, ProfileActivity.class);
             startActivity(intent);
@@ -148,10 +149,24 @@ public class MovieListActivity extends AppCompatActivity {
         }
     }
 
-      @Override
+    @Override
     protected void onResume() {
         super.onResume();
+        loadProfilePicture();
         ReminderDialogs.maybeShowPopups(this);
+    }
+
+    private void loadProfilePicture() {
+        if (profile_image != null) {
+            SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
+            int pfpIndex = prefs.getInt("profile_picture_index", 0);
+            if (pfpIndex >= 1 && pfpIndex <= 10) {
+                int resId = getResources().getIdentifier("pfp_" + pfpIndex, "drawable", getPackageName());
+                if (resId != 0) {
+                    profile_image.setImageResource(resId);
+                }
+            }
+        }
     }
 
     private void loadGenres() {

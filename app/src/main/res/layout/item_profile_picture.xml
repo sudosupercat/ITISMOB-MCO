@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.imageview.ShapeableImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ivItemPfp"
+    android:layout_width="72dp"
+    android:layout_height="72dp"
+    android:background="@drawable/bg_swiss_outline_btn"
+    android:contentDescription="Profile picture option"
+    android:padding="2dp"
+    android:scaleType="centerCrop"
+    app:strokeColor="#1B6B3A"
+    app:strokeWidth="1dp" />

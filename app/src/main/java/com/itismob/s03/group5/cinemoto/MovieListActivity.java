@@ -148,6 +148,12 @@ public class MovieListActivity extends AppCompatActivity {
         }
     }
 
+      @Override
+    protected void onResume() {
+        super.onResume();
+        ReminderDialogs.maybeShowPopups(this);
+    }
+
     private void loadGenres() {
         CollectionReference ref = FirebaseFirestore.getInstance().collection("genres");
 

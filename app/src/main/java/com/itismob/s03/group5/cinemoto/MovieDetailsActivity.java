@@ -202,21 +202,37 @@ public class MovieDetailsActivity extends AppCompatActivity {
                 .collection("screenings")
                 .whereEqualTo("movie", movie.getId());
 
-        String fetchedKey = "screenings_fetched_" + movie.getId();
-        boolean hasFetched = prefs.getBoolean(fetchedKey, false);
+        String key = "screenings_fetched_at_" + movie.getId();
+        boolean fresh = System.currentTimeMillis() - prefs.getLong(key, 0L) < SCREENINGS_TTL_MS;
 
-        if (hasFetched) {
+        if (fresh) {
             query.get(Source.CACHE)
-                    .addOnSuccessListener(this::showScreenings)
-                    .addOnFailureListener(e -> Log.e("Screenings", "Cache load failed", e));
-        } else {
-            query.get(Source.SERVER)
                     .addOnSuccessListener(snapshot -> {
-                        prefs.edit().putBoolean(fetchedKey, true).apply();
-                        showScreenings(snapshot);
+                        if (snapshot.isEmpty()) fetchScreeningsFromServer(query, prefs, key);
+                        else showScreenings(snapshot);
                     })
-                    .addOnFailureListener(e -> Log.e("Screenings", "Server load failed", e));
+                    .addOnFailureListener(e -> fetchScreeningsFromServer(query, prefs, key));
+        } else {
+            fetchScreeningsFromServer(query, prefs, key);
         }
+    }
+
+    private void fetchScreeningsFromServer(Query query, SharedPreferences prefs, String key) {
+        query.get(Source.SERVER)
+                .addOnSuccessListener(snapshot -> {
+                    prefs.edit().putLong(key, System.currentTimeMillis()).apply();
+                    showScreenings(snapshot);
+                })
+                .addOnFailureListener(e -> {
+                    Log.e("Screenings", "Server load failed, trying cache", e);
+                    query.get(Source.CACHE)
+                            .addOnSuccessListener(this::showScreenings)
+                            .addOnFailureListener(e2 -> {
+                                Log.e("Screenings", "Cache load failed", e2);
+                                screeningsLoaded = true;
+                                checkCinemaSelectionAndRender();
+                            });
+                });
     }
 
     private void showScreenings(QuerySnapshot snapshot) {
@@ -235,20 +251,34 @@ public class MovieDetailsActivity extends AppCompatActivity {
     private void loadCinemas() {
         SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
         CollectionReference ref = FirebaseFirestore.getInstance().collection("cinemas");
-        boolean hasFetched = prefs.getBoolean("cinemas_fetched", false);
 
-        if (hasFetched) {
+        String key = "cinemas_fetched_at";
+        boolean fresh = System.currentTimeMillis() - prefs.getLong(key, 0L) < CINEMAS_TTL_MS;
+
+        if (fresh) {
             ref.get(Source.CACHE)
-                    .addOnSuccessListener(this::showCinemas)
-                    .addOnFailureListener(e -> Log.e("Cinemas", "Cache load failed", e));
-        } else {
-            ref.get(Source.SERVER)
                     .addOnSuccessListener(snapshot -> {
-                        prefs.edit().putBoolean("cinemas_fetched", true).apply();
-                        showCinemas(snapshot);
+                        if (snapshot.isEmpty()) fetchCinemasFromServer(ref, prefs, key);
+                        else showCinemas(snapshot);
                     })
-                    .addOnFailureListener(e -> Log.e("Cinemas", "Server load failed", e));
+                    .addOnFailureListener(e -> fetchCinemasFromServer(ref, prefs, key));
+        } else {
+            fetchCinemasFromServer(ref, prefs, key);
         }
+    }
+
+    private void fetchCinemasFromServer(CollectionReference ref, SharedPreferences prefs, String key) {
+        ref.get(Source.SERVER)
+                .addOnSuccessListener(snapshot -> {
+                    prefs.edit().putLong(key, System.currentTimeMillis()).apply();
+                    showCinemas(snapshot);
+                })
+                .addOnFailureListener(e -> {
+                    Log.e("Cinemas", "Server load failed, trying cache", e);
+                    ref.get(Source.CACHE)
+                            .addOnSuccessListener(this::showCinemas)
+                            .addOnFailureListener(e2 -> Log.e("Cinemas", "Cache load failed", e2));
+                });
     }
 
     private void showCinemas(QuerySnapshot snapshot) {
@@ -791,6 +821,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
 
         List<DocumentSnapshot> result = new ArrayList<>();
         HashSet<String> seen = new HashSet<>();
+        TreeSet<String> missingCinemaDocs = new TreeSet<>();
         int noTime = 0, past = 0, duplicates = 0;
         for (DocumentSnapshot doc : firestoreScreenings) {
             long startMillis = getStartMillis(doc);
@@ -798,18 +829,19 @@ public class MovieDetailsActivity extends AppCompatActivity {
             if (HIDE_PAST_SCREENINGS && startMillis < now) { past++; continue; }
 
             String cinemaId = getCinemaId(doc);
+            if (!cinemaDocsMap.containsKey(cinemaId)) missingCinemaDocs.add(cinemaId);
 
             String seenKey = getCinemaName(cinemaId).toLowerCase(Locale.ENGLISH) + "|" + startMillis + "|" + getExperience(doc);
             if (!seen.add(seenKey)) { duplicates++; continue; }
 
             if (anyExperienceChecked) {
-                String exp = getExperience(doc);
-                if (exp.isEmpty()) exp = "Regular";
-                boolean match = (filterImax && (exp.contains("IMAX") || exp.contains("A-Max")))
-                        || (filterAGiant && exp.contains("A-Giant"))
+                String exp = getExperience(doc).toUpperCase(Locale.ENGLISH);
+                if (exp.isEmpty()) exp = "REGULAR";
+                boolean match = (filterImax && (exp.contains("IMAX") || exp.contains("A-MAX")))
+                        || (filterAGiant && exp.contains("A-GIANT"))
                         || (filter4dx && exp.contains("4DX"))
-                        || (filterScreenX && exp.contains("ScreenX"))
-                        || (filterRegular && (exp.contains("Regular") || exp.equals("2D")))
+                        || (filterScreenX && exp.contains("SCREENX"))
+                        || (filterRegular && (exp.contains("REGULAR") || exp.equals("2D")))
                         || (filter3d && exp.contains("3D"));
                 if (!match) continue;
             }
@@ -824,7 +856,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
 
             if (currentLocation != null) {
                 Double distance = getDistanceKm(cinemaId);
-                if (distance == null || distance > maxKm) continue;
+                if (distance != null && distance > maxKm) continue;
             }
 
             result.add(doc);
@@ -832,7 +864,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
         Log.d("ShowtimesDebug", "total=" + firestoreScreenings.size() + ", noTime=" + noTime
                 + ", past=" + past + ", duplicates=" + duplicates
                 + ", filteredOut=" + (firestoreScreenings.size() - noTime - past - duplicates - result.size())
-                + ", shown=" + result.size());
+                + ", shown=" + result.size() + ", cinemasWithoutDoc=" + missingCinemaDocs);
         return result;
     }
 

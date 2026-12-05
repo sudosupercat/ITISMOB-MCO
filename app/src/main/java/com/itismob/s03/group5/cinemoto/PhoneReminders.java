@@ -18,6 +18,10 @@ public class PhoneReminders {
 
     private static Context appContext;
 
+    public static void setContext(Context context) {
+        appContext = context.getApplicationContext();
+    }
+
     public static int schedule(Context context, Screening s) {
         appContext = context.getApplicationContext();
         NotificationHelper.createChannel(appContext);
@@ -50,7 +54,7 @@ public class PhoneReminders {
                     PERMISSION_REQUEST_CODE);
         }
     }
-    
+
     private static long triggerTime(Screening s, int daysBefore) {
         Calendar c = Calendar.getInstance();
         c.setTimeInMillis(s.getStartMillis());

@@ -117,6 +117,7 @@
                 android:layout_marginBottom="16dp"
                 android:background="@drawable/bg_swiss_input"
                 android:inputType="text"
+                android:maxLength="25"
                 android:paddingHorizontal="14dp"
                 android:textColor="#111C14"
                 android:textSize="15sp" />

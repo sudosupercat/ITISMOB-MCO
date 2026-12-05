@@ -722,26 +722,27 @@ public class MovieDetailsActivity extends AppCompatActivity {
 
         String name = getCinemaName(cinemaId).trim();
         String id = cinemaId != null ? cinemaId.trim() : "";
+        String idLower = id.toLowerCase(Locale.ENGLISH);
+        String nameLower = name.toLowerCase(Locale.ENGLISH);
 
-        // 3. First letter starts with capital R -> Robinsons
-        if ((!name.isEmpty() && name.charAt(0) == 'R') || (!id.isEmpty() && id.charAt(0) == 'R')) {
+        // 1. Database name / ID / keyword matches (Ayala, SM, Robinsons)
+        if (nameLower.contains("ayala") || idLower.contains("ayala") || AYALA_IDS.contains(idLower)) {
+            return "Ayala";
+        }
+        if (name.startsWith("SM") || nameLower.contains("sm") || idLower.contains("sm")) {
+            return "SM";
+        }
+        if ((!name.isEmpty() && name.charAt(0) == 'R') || (!id.isEmpty() && id.charAt(0) == 'R') || nameLower.contains("robinsons") || idLower.contains("robinsons")) {
             return "Robinsons";
         }
 
-        // 1. 1xxx -> Ayala (4 characters/digits starting with '1')
+        // 2. Specific pattern criteria (1xxx -> Ayala, 4 numbers not starting with 1 -> SM)
         if (id.matches("^1\\d{3}$") || (id.startsWith("1") && id.length() == 4) || name.matches("^1\\d{3}.*")) {
             return "Ayala";
         }
-
-        // 2. 4 numbers that don't start with 1 -> SM (4 digits not starting with '1')
         if (id.matches("^[^1]\\d{3}$") || name.matches("^[^1]\\d{3}.*")) {
             return "SM";
         }
-
-        // Fallbacks
-        if (name.startsWith("SM") || id.toLowerCase(Locale.ENGLISH).contains("sm")) return "SM";
-        if (name.contains("Ayala") || id.toLowerCase(Locale.ENGLISH).contains("ayala") || AYALA_IDS.contains(id.toLowerCase(Locale.ENGLISH))) return "Ayala";
-        if (name.contains("Robinsons") || id.toLowerCase(Locale.ENGLISH).contains("robinsons")) return "Robinsons";
 
         return "";
     }

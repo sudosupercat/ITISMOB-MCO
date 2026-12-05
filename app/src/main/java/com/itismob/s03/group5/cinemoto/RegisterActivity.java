@@ -310,6 +310,10 @@ public class RegisterActivity extends AppCompatActivity {
             tvInfo3Error.setText("Username cannot contain '@', '/', or spaces");
             tvInfo3Error.setVisibility(View.VISIBLE);
             hasError = true;
+        } else if (userName.length() > 25) {
+            tvInfo3Error.setText("Username must be at most 25 characters");
+            tvInfo3Error.setVisibility(View.VISIBLE);
+            hasError = true;
         }
 
         if (TextUtils.isEmpty(contactNumber) || contactNumber.equals("09")) {

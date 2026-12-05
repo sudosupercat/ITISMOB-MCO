@@ -168,6 +168,12 @@ public class EditProfileActivity extends AppCompatActivity {
         String email = etEmail != null ? etEmail.getText().toString().trim() : "";
         String contactNumber = etContactNumber != null ? etContactNumber.getText().toString().trim() : "";
 
+        if (userName.length() > 25) {
+            Toast.makeText(this, "Username must be at most 25 characters", Toast.LENGTH_SHORT).show();
+            if (btnSaveProfile != null) btnSaveProfile.setEnabled(true);
+            return;
+        }
+
         if (btnSaveProfile != null) btnSaveProfile.setEnabled(false);
 
         // Save locally to SharedPreferences

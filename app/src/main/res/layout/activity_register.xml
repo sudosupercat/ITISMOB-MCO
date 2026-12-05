@@ -195,6 +195,7 @@
                 android:layout_marginBottom="4dp"
                 android:background="@drawable/bg_swiss_input"
                 android:inputType="textNoSuggestions"
+                android:maxLength="25"
                 android:maxLines="1"
                 android:paddingHorizontal="14dp"
                 android:textColor="#111C14"

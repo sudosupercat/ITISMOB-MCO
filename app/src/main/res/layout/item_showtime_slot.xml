@@ -27,13 +27,14 @@
             android:textSize="13sp" />
 
         <!-- Attribute: 2D / 3D / IMAX / Director's Club. Hide with View.GONE if none -->
-        <!--        <TextView-->
-        <!--            android:id="@+id/tvExperience"-->
-        <!--            android:layout_width="wrap_content"-->
-        <!--            android:layout_height="wrap_content"-->
-        <!--            android:text="DIRECTOR'S CLUB"-->
-        <!--            android:textColor="#5A6B5E"-->
-        <!--            android:textSize="10sp" />-->
+        <TextView
+            android:id="@+id/tvExperience"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="DIRECTOR'S CLUB"
+            android:textColor="#5A6B5E"
+            android:textSize="10sp" />
     </LinearLayout>
 
     <ImageView

@@ -343,7 +343,6 @@ public class MovieDetailsActivity extends AppCompatActivity {
         MaterialCheckBox cbSM = dialogView.findViewById(R.id.cbSM);
         MaterialCheckBox cbAyala = dialogView.findViewById(R.id.cbAyala);
         MaterialCheckBox cbRobinsons = dialogView.findViewById(R.id.cbRobinsons);
-        MaterialCheckBox cbShang = dialogView.findViewById(R.id.cbShang);
 
         // Spinner - Cinemas within
         Spinner spCinemasWithin = dialogView.findViewById(R.id.spCinemasWithin);
@@ -409,7 +408,6 @@ public class MovieDetailsActivity extends AppCompatActivity {
         boolean filterSM = prefs.getBoolean("filter_sm", false);
         boolean filterAyala = prefs.getBoolean("filter_ayala", false);
         boolean filterRobinsons = prefs.getBoolean("filter_robinsons", false);
-        boolean filterShang = prefs.getBoolean("filter_shang", false);
 
         if (cbImax != null) cbImax.setChecked(filterImax);
         if (cbAGiant != null) cbAGiant.setChecked(filterAGiant);
@@ -421,7 +419,6 @@ public class MovieDetailsActivity extends AppCompatActivity {
         if (cbSM != null) cbSM.setChecked(filterSM);
         if (cbAyala != null) cbAyala.setChecked(filterAyala);
         if (cbRobinsons != null) cbRobinsons.setChecked(filterRobinsons);
-        if (cbShang != null) cbShang.setChecked(filterShang);
 
         String savedStartDate = prefs.getString("filter_start_date", "Start Date");
         String savedEndDate = prefs.getString("filter_end_date", "End Date");
@@ -607,7 +604,6 @@ public class MovieDetailsActivity extends AppCompatActivity {
                         .putBoolean("filter_sm", cbSM != null && cbSM.isChecked())
                         .putBoolean("filter_ayala", cbAyala != null && cbAyala.isChecked())
                         .putBoolean("filter_robinsons", cbRobinsons != null && cbRobinsons.isChecked())
-                        .putBoolean("filter_shang", cbShang != null && cbShang.isChecked())
                         .putInt("filter_max_km", maxKm)
                         .putString("filter_start_date", btnStartDate != null ? btnStartDate.getText().toString() : "Start Date")
                         .putString("filter_end_date", btnEndDate != null ? btnEndDate.getText().toString() : "End Date")
@@ -719,14 +715,34 @@ public class MovieDetailsActivity extends AppCompatActivity {
 
     private String getCompany(String cinemaId) {
         DocumentSnapshot cDoc = cinemaDocsMap.get(cinemaId);
-        if (cDoc != null && cDoc.get("company") != null) return String.valueOf(cDoc.get("company"));
+        if (cDoc != null && cDoc.get("company") != null) {
+            String comp = String.valueOf(cDoc.get("company")).trim();
+            if (!comp.isEmpty()) return comp;
+        }
 
-        String name = getCinemaName(cinemaId);
-        String id = cinemaId.toLowerCase(Locale.ENGLISH);
-        if (name.startsWith("SM")) return "SM";
-        if (id.startsWith("ayala") || AYALA_IDS.contains(id) || name.contains("Ayala")) return "Ayala";
-        if (id.contains("robinsons") || name.contains("Robinsons")) return "Robinsons";
-        if (id.contains("shang") || name.contains("Shang")) return "Shang";
+        String name = getCinemaName(cinemaId).trim();
+        String id = cinemaId != null ? cinemaId.trim() : "";
+
+        // 3. First letter starts with capital R -> Robinsons
+        if ((!name.isEmpty() && name.charAt(0) == 'R') || (!id.isEmpty() && id.charAt(0) == 'R')) {
+            return "Robinsons";
+        }
+
+        // 1. 1xxx -> Ayala (4 characters/digits starting with '1')
+        if (id.matches("^1\\d{3}$") || (id.startsWith("1") && id.length() == 4) || name.matches("^1\\d{3}.*")) {
+            return "Ayala";
+        }
+
+        // 2. 4 numbers that don't start with 1 -> SM (4 digits not starting with '1')
+        if (id.matches("^[^1]\\d{3}$") || name.matches("^[^1]\\d{3}.*")) {
+            return "SM";
+        }
+
+        // Fallbacks
+        if (name.startsWith("SM") || id.toLowerCase(Locale.ENGLISH).contains("sm")) return "SM";
+        if (name.contains("Ayala") || id.toLowerCase(Locale.ENGLISH).contains("ayala") || AYALA_IDS.contains(id.toLowerCase(Locale.ENGLISH))) return "Ayala";
+        if (name.contains("Robinsons") || id.toLowerCase(Locale.ENGLISH).contains("robinsons")) return "Robinsons";
+
         return "";
     }
 
@@ -766,10 +782,9 @@ public class MovieDetailsActivity extends AppCompatActivity {
         boolean filterSM = prefs.getBoolean("filter_sm", false);
         boolean filterAyala = prefs.getBoolean("filter_ayala", false);
         boolean filterRobinsons = prefs.getBoolean("filter_robinsons", false);
-        boolean filterShang = prefs.getBoolean("filter_shang", false);
 
         boolean anyExperienceChecked = filterImax || filterAGiant || filter4dx || filterScreenX || filterRegular || filter3d;
-        boolean anyCompanyChecked = filterSM || filterAyala || filterRobinsons || filterShang;
+        boolean anyCompanyChecked = filterSM || filterAyala || filterRobinsons;
         int maxKm = prefs.getInt("filter_max_km", 5);
         long now = System.currentTimeMillis();
 
@@ -802,8 +817,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
                 String company = getCompany(cinemaId);
                 boolean match = (filterSM && company.equals("SM"))
                         || (filterAyala && company.equals("Ayala"))
-                        || (filterRobinsons && company.equals("Robinsons"))
-                        || (filterShang && company.equals("Shang"));
+                        || (filterRobinsons && company.equals("Robinsons"));
                 if (!match) continue;
             }
 

@@ -5,9 +5,14 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.GridView;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -30,15 +35,18 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreSettings;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.PersistentCacheSettings;
+import com.google.firebase.firestore.SetOptions;
 
 public class ProfileActivity extends AppCompatActivity {
 
     private ImageButton btnBack;
+    private ImageView ivProfilePicture;
     private TextView tvProfileUserName;
     private Button btnEditProfile;
     private Button btnLogout;
@@ -97,6 +105,7 @@ public class ProfileActivity extends AppCompatActivity {
 
     private void initViews() {
         btnBack = findViewById(R.id.btnBack);
+        ivProfilePicture = findViewById(R.id.ivProfilePicture);
         tvProfileUserName = findViewById(R.id.tvProfileUserName);
         btnEditProfile = findViewById(R.id.btnEditProfile);
         btnLogout = findViewById(R.id.btnLogout);
@@ -120,6 +129,114 @@ public class ProfileActivity extends AppCompatActivity {
         if (tvProfileUserName != null && username != null && !username.isEmpty()) {
             tvProfileUserName.setText(username);
         }
+
+        int pfpIndex = prefs.getInt("profile_picture_index", 0);
+        if (pfpIndex >= 1 && pfpIndex <= 10) {
+            int resId = getResources().getIdentifier("pfp_" + pfpIndex, "drawable", getPackageName());
+            if (resId != 0 && ivProfilePicture != null) {
+                ivProfilePicture.setImageResource(resId);
+            }
+        }
+
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (currentUser != null) {
+            FirebaseFirestore.getInstance().collection("users").document(currentUser.getUid()).get()
+                    .addOnSuccessListener(snapshot -> {
+                        if (snapshot.exists()) {
+                            Long idx = snapshot.getLong("profilePictureIndex");
+                            if (idx != null) {
+                                int index = idx.intValue();
+                                prefs.edit().putInt("profile_picture_index", index).apply();
+                                if (index >= 1 && index <= 10 && ivProfilePicture != null) {
+                                    int resId = getResources().getIdentifier("pfp_" + index, "drawable", getPackageName());
+                                    if (resId != 0) {
+                                        ivProfilePicture.setImageResource(resId);
+                                    }
+                                }
+                            }
+                        }
+                    });
+        }
+    }
+
+    private void showProfilePicturePickerDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_profile_picture_picker, null);
+        builder.setView(dialogView);
+        AlertDialog dialog = builder.create();
+
+        GridView gvProfilePictures = dialogView.findViewById(R.id.gvProfilePictures);
+        if (gvProfilePictures != null) {
+            List<Integer> pfpIndices = new ArrayList<>();
+            for (int i = 1; i <= 10; i++) {
+                pfpIndices.add(i);
+            }
+
+            BaseAdapter adapter = new BaseAdapter() {
+                @Override
+                public int getCount() {
+                    return pfpIndices.size();
+                }
+
+                @Override
+                public Object getItem(int position) {
+                    return pfpIndices.get(position);
+                }
+
+                @Override
+                public long getItemId(int position) {
+                    return position;
+                }
+
+                @Override
+                public View getView(int position, View convertView, ViewGroup parent) {
+                    ImageView imageView;
+                    if (convertView == null) {
+                        imageView = (ImageView) getLayoutInflater().inflate(R.layout.item_profile_picture, parent, false);
+                    } else {
+                        imageView = (ImageView) convertView;
+                    }
+                    int index = pfpIndices.get(position);
+                    int resId = getResources().getIdentifier("pfp_" + index, "drawable", getPackageName());
+                    if (resId != 0) {
+                        imageView.setImageResource(resId);
+                    }
+                    return imageView;
+                }
+            };
+
+            gvProfilePictures.setAdapter(adapter);
+            gvProfilePictures.setOnItemClickListener((parent, view, position, id) -> {
+                int selectedIndex = pfpIndices.get(position);
+                SharedPreferences prefs = getSharedPreferences("CinemotoPrefs", MODE_PRIVATE);
+                prefs.edit().putInt("profile_picture_index", selectedIndex).apply();
+
+                int resId = getResources().getIdentifier("pfp_" + selectedIndex, "drawable", getPackageName());
+                if (resId != 0 && ivProfilePicture != null) {
+                    ivProfilePicture.setImageResource(resId);
+                }
+
+                FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+                if (currentUser != null) {
+                    FirebaseFirestore.getInstance().collection("users").document(currentUser.getUid())
+                            .update("profilePictureIndex", selectedIndex)
+                            .addOnFailureListener(e -> {
+                                FirebaseFirestore.getInstance().collection("users").document(currentUser.getUid())
+                                        .set(Collections.singletonMap("profilePictureIndex", selectedIndex), SetOptions.merge());
+                            });
+                }
+
+                Toast.makeText(this, "Profile picture updated!", Toast.LENGTH_SHORT).show();
+                dialog.dismiss();
+            });
+        }
+
+        Button btnCancelPfp = dialogView.findViewById(R.id.btnCancelPfp);
+        if (btnCancelPfp != null) {
+            btnCancelPfp.setOnClickListener(v -> dialog.dismiss());
+        }
+
+        dialog.show();
     }
 
     private void setupRecyclerViews() {
@@ -229,6 +346,10 @@ public class ProfileActivity extends AppCompatActivity {
     private void setupClickListeners() {
         if (btnBack != null) {
             btnBack.setOnClickListener(v -> finish());
+        }
+
+        if (ivProfilePicture != null) {
+            ivProfilePicture.setOnClickListener(v -> showProfilePicturePickerDialog());
         }
 
         if (btnEditProfile != null) {

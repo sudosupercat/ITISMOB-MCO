@@ -10,6 +10,7 @@ import android.widget.ImageButton;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -35,8 +36,10 @@ public class EditProfileActivity extends AppCompatActivity {
     private EditText etUsername;
     private EditText etEmail;
     private EditText etContactNumber;
-    private EditText etPassword;
+    private EditText etNewPassword;
+    private EditText etConfirmPassword;
     private Button btnSaveProfile;
+    private Button btnUpdatePassword;
 
     private FirebaseAuth mAuth;
     private FirebaseFirestore db;
@@ -93,8 +96,10 @@ public class EditProfileActivity extends AppCompatActivity {
         etUsername = findViewById(R.id.etUsername);
         etEmail = findViewById(R.id.etEmail);
         etContactNumber = findViewById(R.id.etContactNumber);
-        etPassword = findViewById(R.id.etPassword);
+        etNewPassword = findViewById(R.id.etNewPassword);
+        etConfirmPassword = findViewById(R.id.etConfirmPassword);
         btnSaveProfile = findViewById(R.id.btnSaveProfile);
+        btnUpdatePassword = findViewById(R.id.btnUpdatePassword);
     }
 
     private void loadUserProfileFromFirestore() {
@@ -125,9 +130,6 @@ public class EditProfileActivity extends AppCompatActivity {
                         if (etUsername != null && userNameVal != null) etUsername.setText(userNameVal);
                         if (etEmail != null && email != null) etEmail.setText(email);
                         if (etContactNumber != null && contactNumber != null) etContactNumber.setText(contactNumber);
-
-                        // Leave password empty as requested
-                        if (etPassword != null) etPassword.setText("");
                     } else {
                         loadUserProfileFromSharedPreferences();
                     }
@@ -142,8 +144,6 @@ public class EditProfileActivity extends AppCompatActivity {
         if (etUsername != null) etUsername.setText(prefs.getString("username", ""));
         if (etEmail != null) etEmail.setText(prefs.getString("email", ""));
         if (etContactNumber != null) etContactNumber.setText(prefs.getString("contact_number", ""));
-        // Leave password empty as requested
-        if (etPassword != null) etPassword.setText("");
     }
 
     private void setupListeners() {
@@ -154,6 +154,10 @@ public class EditProfileActivity extends AppCompatActivity {
         if (btnSaveProfile != null) {
             btnSaveProfile.setOnClickListener(v -> saveUserProfile());
         }
+
+        if (btnUpdatePassword != null) {
+            btnUpdatePassword.setOnClickListener(v -> updatePassword());
+        }
     }
 
     private void saveUserProfile() {
@@ -163,7 +167,6 @@ public class EditProfileActivity extends AppCompatActivity {
         String userName = etUsername != null ? etUsername.getText().toString().trim() : "";
         String email = etEmail != null ? etEmail.getText().toString().trim() : "";
         String contactNumber = etContactNumber != null ? etContactNumber.getText().toString().trim() : "";
-        String newPassword = etPassword != null ? etPassword.getText().toString().trim() : "";
 
         if (btnSaveProfile != null) btnSaveProfile.setEnabled(false);
 
@@ -190,14 +193,18 @@ public class EditProfileActivity extends AppCompatActivity {
                     .update(userData)
                     .addOnSuccessListener(unused -> {
                         syncReviewsUsername(uid, userName);
-                        updatePasswordIfProvided(currentUser, newPassword);
+                        if (btnSaveProfile != null) btnSaveProfile.setEnabled(true);
+                        Toast.makeText(this, "Profile updated successfully!", Toast.LENGTH_SHORT).show();
+                        finish();
                     })
                     .addOnFailureListener(e -> {
                         db.collection("users").document(uid)
                                 .set(userData, SetOptions.merge())
                                 .addOnSuccessListener(unused2 -> {
                                     syncReviewsUsername(uid, userName);
-                                    updatePasswordIfProvided(currentUser, newPassword);
+                                    if (btnSaveProfile != null) btnSaveProfile.setEnabled(true);
+                                    Toast.makeText(this, "Profile updated successfully!", Toast.LENGTH_SHORT).show();
+                                    finish();
                                 })
                                 .addOnFailureListener(e2 -> {
                                     if (btnSaveProfile != null) btnSaveProfile.setEnabled(true);
@@ -209,6 +216,71 @@ public class EditProfileActivity extends AppCompatActivity {
             Toast.makeText(this, "Profile updated locally!", Toast.LENGTH_SHORT).show();
             finish();
         }
+    }
+
+    private void showDialog(String title, String message) {
+        new AlertDialog.Builder(this)
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton("OK", null)
+                .show();
+    }
+
+    private void updatePassword() {
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+        if (currentUser == null) {
+            showDialog("Error", "No user logged in");
+            return;
+        }
+
+        String newPassword = etNewPassword != null ? etNewPassword.getText().toString().trim() : "";
+        String confirmPassword = etConfirmPassword != null ? etConfirmPassword.getText().toString().trim() : "";
+
+        if (TextUtils.isEmpty(newPassword)) {
+            showDialog("Password Error", "Please enter a new password");
+            return;
+        }
+
+        if (newPassword.length() < 6) {
+            showDialog("Password Error", "Password must be at least 6 characters");
+            return;
+        }
+
+        if (calculatePasswordStrength(newPassword) < 2) {
+            showDialog("Weak Password", "Password is too weak. Meet at least 2 rules (e.g., 8+ chars, uppercase/lowercase, number, or special character).");
+            return;
+        }
+
+        if (!newPassword.equals(confirmPassword)) {
+            showDialog("Password Error", "Passwords do not match");
+            return;
+        }
+
+        if (btnUpdatePassword != null) btnUpdatePassword.setEnabled(false);
+
+        currentUser.updatePassword(newPassword)
+                .addOnSuccessListener(aVoid -> {
+                    if (btnUpdatePassword != null) btnUpdatePassword.setEnabled(true);
+                    showDialog("Success", "Password updated successfully!");
+                    if (etNewPassword != null) etNewPassword.setText("");
+                    if (etConfirmPassword != null) etConfirmPassword.setText("");
+                })
+                .addOnFailureListener(e -> {
+                    if (btnUpdatePassword != null) btnUpdatePassword.setEnabled(true);
+                    showDialog("Password Update Failed", e.getMessage());
+                });
+    }
+
+    private int calculatePasswordStrength(String password) {
+        if (password.length() < 6) {
+            return 0;
+        }
+        int score = 0;
+        if (password.length() >= 8) score++;
+        if (password.matches(".*[A-Z].*") && password.matches(".*[a-z].*")) score++;
+        if (password.matches(".*\\d.*")) score++;
+        if (password.matches(".*[^a-zA-Z0-9].*")) score++;
+        return score;
     }
 
     private void syncReviewsUsername(String uid, String newUserName) {
@@ -231,31 +303,5 @@ public class EditProfileActivity extends AppCompatActivity {
                     }
                     batch.commit();
                 });
-    }
-
-    private void updatePasswordIfProvided(FirebaseUser currentUser, String newPassword) {
-        if (!TextUtils.isEmpty(newPassword)) {
-            if (newPassword.length() < 6) {
-                if (btnSaveProfile != null) btnSaveProfile.setEnabled(true);
-                Toast.makeText(this, "Password must be at least 6 characters", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            currentUser.updatePassword(newPassword)
-                    .addOnSuccessListener(aVoid -> {
-                        if (btnSaveProfile != null) btnSaveProfile.setEnabled(true);
-                        Toast.makeText(this, "Profile and password updated successfully!", Toast.LENGTH_SHORT).show();
-                        finish();
-                    })
-                    .addOnFailureListener(e -> {
-                        if (btnSaveProfile != null) btnSaveProfile.setEnabled(true);
-                        Toast.makeText(this, "Profile updated, but password change failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                        finish();
-                    });
-        } else {
-            if (btnSaveProfile != null) btnSaveProfile.setEnabled(true);
-            Toast.makeText(this, "Profile updated successfully!", Toast.LENGTH_SHORT).show();
-            finish();
-        }
     }
 }

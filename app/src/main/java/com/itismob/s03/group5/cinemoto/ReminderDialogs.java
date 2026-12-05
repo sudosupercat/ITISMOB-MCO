@@ -10,11 +10,15 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+
 public class ReminderDialogs {
 
     // ---------- 1) CONFIRMATION ----------
 
     public static void showConfirmation(Context context, Screening screening, Runnable onYes) {
+        ReminderManager.getInstance().init(context);
         if (screening.getStartMillis() <= System.currentTimeMillis()) {
             Toast.makeText(context, "This screening has already started.", Toast.LENGTH_SHORT).show();
             return;
@@ -47,6 +51,7 @@ public class ReminderDialogs {
     public static boolean maybeShowEventNotification(Activity activity) {
         if (activity.isFinishing()) return false;
         ReminderManager manager = ReminderManager.getInstance();
+        manager.init(activity);
         Screening due = manager.getNextDueEvent();
         if (due == null) return false;
 
@@ -74,6 +79,7 @@ public class ReminderDialogs {
     public static boolean maybeShowFeedbackPrompt(Activity activity) {
         if (activity.isFinishing()) return false;
         ReminderManager manager = ReminderManager.getInstance();
+        manager.init(activity);
         Screening pending = manager.getPendingFeedback();
         if (pending == null) return false;
 
@@ -90,9 +96,19 @@ public class ReminderDialogs {
                 null);
         return true;
     }
+    private static String lastCheckedUid = null;
 
-    // ---------- call this one from onResume ----------
+    /**
+     * Shows at most ONE popup per app launch (per logged-in user): the Event dialog first,
+     * and if there isn't one, the Feedback prompt. Returning to the home screen from
+     * another screen does not show it again. Fully close and reopen the app to check again.
+     */
     public static void maybeShowPopups(Activity activity) {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null || activity.isFinishing()) return;      // not logged in yet
+        if (user.getUid().equals(lastCheckedUid)) return;        // already checked this launch
+        lastCheckedUid = user.getUid();
+
         if (!maybeShowEventNotification(activity)) {
             maybeShowFeedbackPrompt(activity);
         }

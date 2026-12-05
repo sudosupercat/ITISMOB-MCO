@@ -11,6 +11,7 @@ import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.EditText;
 import android.widget.GridLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -82,6 +83,11 @@ public class MovieListActivity extends AppCompatActivity {
         searchView.setIconifiedByDefault(false);
         searchView.setQueryHint("Search by title");
         searchView.clearFocus();
+        EditText searchEditText = searchView.findViewById(androidx.appcompat.R.id.search_src_text);
+        if (searchEditText != null) {
+            searchEditText.setHintTextColor(Color.parseColor("#111C14"));
+            searchEditText.setTextColor(Color.parseColor("#111C14"));
+        }
         View header = findViewById(R.id.header);
         rvMovieList = findViewById(R.id.rvMovieList);
 
